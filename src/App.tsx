@@ -1,41 +1,5 @@
 import { motion, useInView } from 'motion/react';
 import { useRef } from 'react';
-import {
-  ChevronRight,
-  ExternalLink,
-  Menu,
-} from 'lucide-react';
-
-/* ─── Brand SVG Icons ─── */
-
-function LinkedinIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-    </svg>
-  );
-}
-
-/* ─── SVG Primitives ─── */
-
-function LogoMark({ className = 'w-8 h-8' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 256 256" className={className} fill="white">
-      <path d="M 0 128 C 70.692 128 128 185.308 128 256 L 64 256 C 64 220.654 35.346 192 0 192 Z M 256 192 C 220.654 192 192 220.654 192 256 L 128 256 C 128 185.308 185.308 128 256 128 Z M 128 0 C 128 70.692 70.692 128 0 128 L 0 64 C 35.346 64 64 35.346 64 0 Z M 192 0 C 192 35.346 220.654 64 256 64 L 256 128 C 185.308 128 128 70.692 128 0 Z" />
-    </svg>
-  );
-}
-
-
-
 /* ─── Gradient style for shiny headline ─── */
 
 const gradientStyle: React.CSSProperties = {
@@ -51,18 +15,8 @@ const gradientStyle: React.CSSProperties = {
 
 /* ─── Reusable Section Eyebrow ─── */
 
-function SectionEyebrow({ label, tag }: { label: string; tag?: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-1.5 h-1.5 rounded-full bg-white" />
-      <span className="text-sm text-white/60 font-medium">{label}</span>
-      {tag && (
-        <span className="text-xs text-white/40 border border-white/10 rounded-full px-2.5 py-0.5">
-          {tag}
-        </span>
-      )}
-    </div>
-  );
+function SectionEyebrow({ label }: { label: string }) {
+  return <p className="text-sm text-white/60 font-medium">{label}</p>;
 }
 
 /* ─── Animated Section Wrapper ─── */
@@ -102,47 +56,29 @@ function Navbar() {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="relative z-20 max-w-6xl mx-auto px-6 py-4 flex items-center justify-between"
+      aria-label="Main navigation"
+      className="relative z-20 max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2"
     >
-      {/* Left: Logo */}
-      <LogoMark />
-
-      {/* Center: Nav links (desktop) */}
-      <div className="hidden md:flex gap-8">
-        {NAV_LINKS.map((link, i) => (
-          <motion.a
+      <a href="#about" className="text-white font-semibold tracking-tight">Divyansh Verma</a>
+      <div className="flex flex-wrap items-center gap-x-5 md:gap-x-8">
+        {NAV_LINKS.map((link) => (
+          <a
             key={link}
             href={`#${link.toLowerCase()}`}
-            onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-              e.preventDefault();
-              document.getElementById(link.toLowerCase())?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.05, duration: 0.5, ease: 'easeOut' }}
-            className="text-white/70 text-sm font-medium hover:text-white transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-white/75 hover:text-white"
           >
             {link}
-          </motion.a>
+          </a>
         ))}
       </div>
-
-      {/* Right: Connect button (desktop) / Menu (mobile) */}
       <a
         href="https://www.linkedin.com/in/divyanshverma6610/"
         target="_blank"
         rel="noopener noreferrer"
-        //className="hidden md:flex items-center gap-2 rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:bg-white/90 transition-colors"
-        className="hidden md:flex items-center gap-2 rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:bg-white/90 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
+        className="hidden md:inline-flex rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:bg-white/90"
       >
-        <LinkedinIcon className="w-4 h-4" />
-        <span>Connect</span>
-        <ChevronRight className="w-4 h-4" />
+        Connect
       </a>
-
-      <button className="md:hidden w-10 h-10 rounded-full border border-white/10 bg-white/5 flex items-center justify-center">
-        <Menu className="w-5 h-5 text-white" />
-      </button>
     </motion.nav>
   );
 }
@@ -191,9 +127,7 @@ function Hero() {
          // className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors"
           className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
         >
-          <LinkedinIcon className="w-4 h-4" />
           <span>LinkedIn</span>
-          <ChevronRight className="w-4 h-4" />
         </a>
         <a
           href="https://www.instagram.com/_._._divyansh/"
@@ -202,7 +136,6 @@ function Hero() {
          // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
         >
-          <InstagramIcon className="w-4 h-4" />
           <span>Instagram</span>
         </a>
       </motion.div>
@@ -224,14 +157,12 @@ function Hero() {
 const EDUCATION = [
   {
     name: 'GLA University',
-    dotColor: '#00d2ff',
     type: 'University',
     detail: 'Currently studying · Mathura, UP',
     link: 'https://www.gla.ac.in/',
   },
   {
     name: 'Kasyap Vidyapeeth',
-    dotColor: '#A4F4FD',
     type: 'School',
     detail: 'School',
     link: 'https://www.kasyapvidyapeeth.com/',
@@ -260,15 +191,10 @@ function Education() {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: edu.dotColor }}
-                />
                 <span className="text-xs text-white/40 uppercase tracking-wider font-medium">
                   {edu.type}
                 </span>
               </div>
-              <ExternalLink className="w-4 h-4 text-white/20 group-hover:text-white/60 transition-colors" />
             </div>
             <h3 className="text-xl font-semibold group-hover:text-white transition-colors">{edu.name}</h3>
             <p className="text-sm text-white/50 mt-1">{edu.detail}</p>
@@ -281,71 +207,54 @@ function Education() {
 
 /* ─── Projects ─── */
 
+const PROJECTS = [
+  {
+    name: 'Infinite Tile Gallery',
+    description: 'Draw a 32 × 32 pixel tile and add it to a shared canvas. Each new tile spirals outward, and visitors can pan and zoom to explore the artwork.',
+    link: 'https://infinite-tile-gallery.vercel.app/',
+    action: 'Explore the gallery',
+  },
+  {
+    name: 'Buddhi Battle',
+    description: 'A two-player arcade game of clues and counters. Share a device, take turns matching each move, and race to ten points.',
+    link: 'https://github.com/divyanshverma6610/buddhi-battle',
+    action: 'View game source',
+  },
+  {
+    name: 'OpenTodoBoard',
+    description: 'A collaborative task board that helps teams and individuals organize work visually and share it with others. Built with Claude.',
+    link: 'https://opentodoboard.vercel.app/',
+    action: 'Open the board',
+  },
+];
+
 function Projects() {
   return (
     <AnimatedSection
       id="projects"
       className="relative z-10 max-w-6xl mx-auto px-6 py-20 md:py-28 border-t border-white/10"
     >
-      <SectionEyebrow label="Projects" tag="AI-native" />
+      <SectionEyebrow label="Projects" />
       <h2 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
         Things I've
         <br />
         shipped.
       </h2>
-      <p className="mt-6 text-white/60 text-base leading-[1.6] max-w-md">
-        Real products I've built — some solo, some with AI assistance. Every one
-        of them live and usable.
-      </p>
-
       <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {/* OpenTodoBoard Card */}
-        <div className="liquid-glass rounded-2xl p-6 flex flex-col gap-4">
-          {/* Top row */}
-          <div className="flex items-center justify-between">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
-              style={{ background: '#00d2ff22', color: '#00d2ff' }}
-            >
-              O
-            </div>
+        {PROJECTS.map((project) => (
+          <article key={project.name} className="liquid-glass rounded-2xl p-6 flex flex-col gap-4">
+            <h3 className="text-xl font-semibold">{project.name}</h3>
+            <p className="text-base leading-relaxed text-white/70">{project.description}</p>
             <a
-              href="https://opentodoboard.vercel.app/"
+              href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-8 h-8 rounded-full border border-white/10 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors"
+              className="mt-auto self-start py-2 text-sm font-medium text-[#A4F4FD] underline underline-offset-4 hover:text-white"
             >
-              <ExternalLink className="w-4 h-4 text-white/60" />
+              {project.action}
             </a>
-          </div>
-
-          {/* Name */}
-          <h3 className="text-base font-semibold">OpenTodoBoard</h3>
-
-          {/* Description */}
-          <p className="text-sm text-white/50">
-            A collaborative, open todo board for teams and individuals. Built to
-            make task management visual, simple, and shareable.
-          </p>
-
-          {/* Bottom row */}
-          <div className="flex items-center justify-between mt-auto">
-            <span
-              className="text-xs font-medium rounded-full px-2.5 py-0.5 border"
-              style={{ color: '#00d2ff', borderColor: '#00d2ff40' }}
-            >
-              Built with Claude
-            </span>
-            <a
-              href="https://opentodoboard.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-white/50 hover:text-white transition-colors"
-            >
-              Visit →
-            </a>
-          </div>
-        </div>
+          </article>
+        ))}
       </div>
     </AnimatedSection>
   );
@@ -385,9 +294,7 @@ function Contact() {
            // className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors"
             className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
           >
-            <LinkedinIcon className="w-4 h-4" />
             <span>Connect on LinkedIn</span>
-            <ChevronRight className="w-4 h-4" />
           </a>
           <a
             href="https://www.instagram.com/_._._divyansh/"
@@ -396,9 +303,7 @@ function Contact() {
            // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
           >
-            <InstagramIcon className="w-4 h-4" />
             <span>Instagram</span>
-            <ChevronRight className="w-4 h-4" />
           </a>
         </div>
       </div>
@@ -413,7 +318,6 @@ function Footer() {
     <footer className="relative z-10 border-t border-white/10 py-8">
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-white/30">
         <div className="flex items-center gap-2">
-          <LogoMark className="w-5 h-5 opacity-50" />
           <span>Divyansh Verma</span>
         </div>
         <span>GLA University · Mathura</span>
