@@ -37,8 +37,6 @@ function AnimatedSection({
 
 /* ─── Navbar ─── */
 
-const NAV_LINKS = ['About', 'Projects', 'Education', 'Contact'];
-
 function Navbar() {
   return (
     <motion.nav
@@ -49,17 +47,6 @@ function Navbar() {
       className="relative z-20 max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2"
     >
       <a href="#about" className="text-white font-semibold tracking-tight">Divyansh Verma</a>
-      <div className="flex flex-wrap items-center gap-x-5 md:gap-x-8">
-        {NAV_LINKS.map((link) => (
-          <a
-            key={link}
-            href={`#${link.toLowerCase()}`}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-white/75 hover:text-white"
-          >
-            {link}
-          </a>
-        ))}
-      </div>
       <a
         href="https://www.linkedin.com/in/divyanshverma6610/"
         target="_blank"
@@ -331,8 +318,8 @@ export default function App() {
       {/* Content */}
       <Navbar />
       <Hero />
-      <Education />
       <Projects />
+      <Education />
       <Contact />
       <Footer />
     </div>
