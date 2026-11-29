@@ -1,17 +1,6 @@
 import { motion, useInView } from 'motion/react';
 import { useRef } from 'react';
-/* ─── Gradient style for shiny headline ─── */
-
-const gradientStyle: React.CSSProperties = {
-  backgroundImage:
-    'linear-gradient(to right, #091020 0%, #0B2551 12.5%, #A4F4FD 32.5%, #00d2ff 50%, #0B2551 67.5%, #091020 87.5%, #091020 100%)',
-  backgroundSize: '200% auto',
-  WebkitBackgroundClip: 'text',
-  backgroundClip: 'text',
-  color: 'transparent',
-  WebkitTextFillColor: 'transparent',
-  filter: 'url(#c3-noise)',
-};
+import { ParticleName } from './ParticleName';
 
 /* ─── Reusable Section Eyebrow ─── */
 
@@ -99,9 +88,7 @@ function Hero() {
         className="text-4xl md:text-7xl font-semibold tracking-tight leading-[0.9]"
       >
         <span className="block">Hi, I'm</span>
-        <span className="block animate-shiny" style={gradientStyle}>
-          Divyansh
-        </span>
+        <ParticleName />
       </motion.h1>
 
       <motion.p
@@ -130,13 +117,13 @@ function Hero() {
           <span>LinkedIn</span>
         </a>
         <a
-          href="https://www.instagram.com/_._._divyansh/"
+          href="https://github.com/divyanshverma6610"
           target="_blank"
           rel="noopener noreferrer"
          // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
         >
-          <span>Instagram</span>
+          <span>GitHub</span>
         </a>
       </motion.div>
 
@@ -215,12 +202,6 @@ const PROJECTS = [
     action: 'Explore the gallery',
   },
   {
-    name: 'Buddhi Battle',
-    description: 'A two-player arcade game of clues and counters. Share a device, take turns matching each move, and race to ten points.',
-    link: 'https://github.com/divyanshverma6610/buddhi-battle',
-    action: 'View game source',
-  },
-  {
     name: 'OpenTodoBoard',
     description: 'A collaborative task board that helps teams and individuals organize work visually and share it with others. Built with Claude.',
     link: 'https://opentodoboard.vercel.app/',
@@ -240,7 +221,7 @@ function Projects() {
         <br />
         shipped.
       </h2>
-      <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="mt-10 grid md:grid-cols-2 gap-5">
         {PROJECTS.map((project) => (
           <article key={project.name} className="liquid-glass rounded-2xl p-6 flex flex-col gap-4">
             <h3 className="text-xl font-semibold">{project.name}</h3>
@@ -283,7 +264,7 @@ function Contact() {
 
         <p className="relative mt-6 text-white/60 max-w-md mx-auto text-sm leading-[1.6]">
           I'm always open to new projects, collaborations, and conversations.
-          Find me on LinkedIn or Instagram — I'd love to connect.
+          Connect with me on LinkedIn or explore my code on GitHub.
         </p>
 
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
@@ -297,13 +278,13 @@ function Contact() {
             <span>Connect on LinkedIn</span>
           </a>
           <a
-            href="https://www.instagram.com/_._._divyansh/"
+            href="https://github.com/divyanshverma6610"
             target="_blank"
             rel="noopener noreferrer"
            // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
           >
-            <span>Instagram</span>
+            <span>GitHub</span>
           </a>
         </div>
       </div>
@@ -331,26 +312,6 @@ function Footer() {
 export default function App() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#0c0c0c] text-white">
-      {/* SVG Noise Filter */}
-      <svg className="absolute w-0 h-0" aria-hidden="true">
-        <defs>
-          <filter id="c3-noise">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.9"
-              numOctaves={2}
-              stitchTiles="stitch"
-            />
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0"
-            />
-            <feComposite in2="SourceGraphic" operator="in" result="noise" />
-            <feBlend in="SourceGraphic" in2="noise" mode="multiply" />
-          </filter>
-        </defs>
-      </svg>
-
       {/* Fixed fullscreen background video */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <video
