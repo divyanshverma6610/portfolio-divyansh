@@ -1,5 +1,5 @@
-const name = 'Divyansh';
-const width = 440;
+const name = 'Divyansh Verma';
+const width = 780;
 const height = 136;
 
 function drawName(canvas: HTMLCanvasElement | null) {

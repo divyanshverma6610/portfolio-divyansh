@@ -23,8 +23,8 @@ html, body {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(5.5em, 88vw);
-  aspect-ratio: 440 / 136;
+  width: min(9.75em, 88vw);
+  aspect-ratio: 780 / 136;
   color: #a4f4fd;
 }
 

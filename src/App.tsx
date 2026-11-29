@@ -25,7 +25,7 @@ function AnimatedSection({
     <motion.section
       ref={ref}
       id={id}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 1, y: 20 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.7, ease: 'easeOut' }}
       className={className}
@@ -40,7 +40,7 @@ function AnimatedSection({
 function Navbar() {
   return (
     <motion.nav
-      initial={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 1, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
       aria-label="Main navigation"
@@ -65,7 +65,7 @@ function Hero() {
   return (
     <section id="about" className="relative z-10 pt-16 md:pt-28 pb-20 text-center flex flex-col items-center px-6">
       <motion.h1
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 1, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
           delay: 0.3,
@@ -74,12 +74,12 @@ function Hero() {
         }}
         className="text-4xl md:text-7xl font-semibold tracking-tight leading-[0.9]"
       >
-        <span className="block">Hi, I'm</span>
+        <span className="block">Hi, I'm </span>
         <ParticleName />
       </motion.h1>
 
       <motion.p
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 1, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
         className="mt-8 text-white/60 max-w-md text-base leading-[1.5]"
@@ -89,7 +89,7 @@ function Hero() {
       </motion.p>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 1, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7, duration: 0.7, ease: 'easeOut' }}
         className="mt-8 flex flex-wrap justify-center gap-3"
@@ -115,7 +115,7 @@ function Hero() {
       </motion.div>
 
       <motion.p
-        initial={{ opacity: 0 }}
+        initial={{ opacity: 1 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9, duration: 0.7 }}
         className="mt-6 text-xs text-white/40"
