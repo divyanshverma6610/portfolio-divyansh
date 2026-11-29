@@ -46,7 +46,7 @@ function Navbar() {
       aria-label="Main navigation"
       className="relative z-20 max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2"
     >
-      <a href="#about" className="text-white font-semibold tracking-tight">Divyansh Verma</a>
+      
       <a
         href="https://www.linkedin.com/in/divyanshverma6610/"
         target="_blank"
