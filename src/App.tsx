@@ -84,7 +84,7 @@ function Hero() {
         transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
         className="mt-8 text-white/60 max-w-md text-base leading-[1.5]"
       >
-        A passionate developer currently studying at GLA University, Mathura. I
+        A developer currently studying at GLA University, Mathura. I
         build web apps, experiment with AI, and turn ideas into real products.
       </motion.p>
 
