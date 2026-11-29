@@ -48,12 +48,12 @@ function Navbar() {
     >
       
       <a
-        href="https://www.linkedin.com/in/divyanshverma6610/"
+        href="https://www.instagram.com/_._._divyansh"
         target="_blank"
         rel="noopener noreferrer"
         className="hidden md:inline-flex rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:bg-white/90"
       >
-        Connect
+        ig
       </a>
     </motion.nav>
   );
