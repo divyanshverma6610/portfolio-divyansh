@@ -5,7 +5,6 @@ import react from "@vitejs/plugin-react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, defineConfig, type Plugin } from "vite";
-import { viteSingleFile } from "vite-plugin-singlefile";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,7 +35,7 @@ function prerenderHome(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile(), prerenderHome()],
+  plugins: [react(), tailwindcss(), prerenderHome()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

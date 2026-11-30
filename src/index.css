@@ -72,3 +72,43 @@ html, body {
   mask-composite: exclude;
   pointer-events: none;
 }
+
+.project-stage {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: clamp(370px, 58vw, 580px);
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background: white;
+  color: #141414;
+  visibility: hidden;
+}
+.project-stage.is-ready { position: relative; visibility: visible; }
+.project-stage-title, .project-controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.project-stage-title {
+  top: 5%;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 600;
+  pointer-events: none;
+}
+.project-controls {
+  bottom: 3%;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.project-controls button {
+  min-height: 44px;
+  padding-inline: .8rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

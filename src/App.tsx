@@ -1,5 +1,6 @@
 import { motion, useInView } from 'motion/react';
 import { useRef } from 'react';
+import { ProjectShowcase } from './components/ProjectShowcase';
 import { ParticleName } from './ParticleName';
 
 /* ─── Reusable Section Eyebrow ─── */
@@ -183,16 +184,28 @@ function Education() {
 
 const PROJECTS = [
   {
-    name: 'Infinite Tile Gallery',
+    title: 'Infinite Tile Gallery',
+    src: '/projects/infinite-tile-gallery.webp',
+    aspect: 0.8,
     description: 'Draw a 32 × 32 pixel tile and add it to a shared canvas. Each new tile spirals outward, and visitors can pan and zoom to explore the artwork.',
     link: 'https://infinite-tile-gallery.vercel.app/',
     action: 'Explore the gallery',
   },
   {
-    name: 'OpenTodoBoard',
+    title: 'OpenTodoBoard',
+    src: '/projects/opentodoboard.webp',
+    aspect: 0.8,
     description: 'A collaborative task board that helps teams and individuals organize work visually and share it with others. Built with Claude.',
     link: 'https://opentodoboard.vercel.app/',
     action: 'Open the board',
+  },
+  {
+    title: 'Portraitify',
+    src: '/projects/portraitify.webp',
+    aspect: 1,
+    description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
+    link: 'https://profile-editor-101.vercel.app/',
+    action: 'Open the profile editor',
   },
 ];
 
@@ -208,22 +221,7 @@ function Projects() {
         <br />
         shipped.
       </h2>
-      <div className="mt-10 grid md:grid-cols-2 gap-5">
-        {PROJECTS.map((project) => (
-          <article key={project.name} className="liquid-glass rounded-2xl p-6 flex flex-col gap-4">
-            <h3 className="text-xl font-semibold">{project.name}</h3>
-            <p className="text-base leading-relaxed text-white/70">{project.description}</p>
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-auto self-start py-2 text-sm font-medium text-[#A4F4FD] underline underline-offset-4 hover:text-white"
-            >
-              {project.action}
-            </a>
-          </article>
-        ))}
-      </div>
+      <ProjectShowcase projects={PROJECTS} />
     </AnimatedSection>
   );
 }
