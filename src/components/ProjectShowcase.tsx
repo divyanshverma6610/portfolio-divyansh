@@ -23,7 +23,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
       const { createCarousel } = await import('./ui/liquid-glass-carousel');
       if (disposed || motion.matches || engine.current || !host) return;
       engine.current = createCarousel(host, null, {
-        items: projects, panelHeight: 420, gap: 18, background: '#ffffff', entry: false,
+        items: projects, panelHeight: 620, gap: 16, entry: false,
         onActiveChange: setActive, onFocusChange: setFocused, onEntryDone: () => {},
       });
       setReady(Boolean(engine.current));
@@ -57,7 +57,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 
   return (
     <div className="relative mt-10">
-      <div className={'project-stage' + (ready ? ' is-ready' : '')}
+      <div className={'liquid-glass project-stage' + (ready ? ' is-ready' : '')}
         role="region" aria-label="Project previews" aria-roledescription="carousel"
         aria-hidden={!ready} tabIndex={ready ? 0 : -1}
         onKeyDown={event => {
@@ -74,7 +74,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           }
           event.preventDefault();
         }}>
-        <div ref={mount} className="absolute inset-0" />
+        <div ref={mount} className="project-track" />
         {ready && <>
           <div className="project-stage-title" aria-live="polite">{projects[active].title}</div>
           <div className="project-controls">
@@ -90,7 +90,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         {projects.map((project, index) => (
           <article key={project.title} hidden={ready && index !== active}
             className={ready ? 'max-w-2xl' : 'liquid-glass rounded-2xl p-5'}>
-            {!ready && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white rounded-lg"
+            {!ready && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white/5 rounded-lg"
               src={project.src} alt="" loading="lazy" />}
             <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
             <p className="text-base leading-relaxed text-white/75">{project.description}</p>

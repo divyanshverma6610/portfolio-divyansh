@@ -19,12 +19,12 @@ const LENS = {
   rotation: 65,
   spin: 0,
   zoom: 0,
-  dispersion: 11,
+  dispersion: 5,
   blur: 0,
   glow: 4.2,
   whiteGlow: 0.24,
   novaSize: 12,
-  blueRing: 6,
+  blueRing: 1.3,
   ringRadius: 0.49,
   ringWidth: 0.014,
   shimmer: true,
@@ -32,17 +32,17 @@ const LENS = {
   shimmerSpeed: 3.5,
   shimmerDepth: 0.12,
   rimStart: 0.578,
-  rimTangential: 0.6,
+  rimTangential: 0.18,
   rimInward: 0,
   rimFreq1: 2,
   rimFreq2: 1,
   blueColor: "#009dff",
-  rimLine: 1.4,
+  rimLine: 0.17,
   rimLinePos: 0.488,
   rimLineWidth: 0.003,
   vignette: 0,
   vignetteSize: 0.3,
-  samples: 16,
+  samples: 8,
 };
 
 const FOCUS = {
@@ -123,7 +123,7 @@ float sdRoundBox(vec2 p, vec2 b, float r){
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
 
-vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
+vec3 discLens(vec2 center, float aspectCorrect, out float outA, out float coverage) {
   vec2 p = (vUv - center);
   p.x *= aspectCorrect;
   float ca = cos(uRotation), sa = sin(uRotation);
@@ -131,6 +131,7 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
   vec2 halfSize = vec2(uSizeX, uSizeY);
   float dist = length(p / halfSize);
   outA = 0.0;
+  coverage = 0.0;
 
   float maskND;
   if (uShape > 0.5) {
@@ -169,7 +170,9 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
     if (i >= N) break;
     float t = float(i) / float(N - 1);
     vec2 sUV = baseUV + dispDir * (t - 0.5);
-    vec3 s = texture2D(uTex, sUV).rgb;
+    vec4 sampleColor = texture2D(uTex, sUV);
+    coverage = max(coverage, sampleColor.a);
+    vec3 s = sampleColor.rgb;
     vec3 w = vec3(
       exp(-pow((t - 0.00) / 0.38, 2.0)),
       exp(-pow((t - 0.50) / 0.38, 2.0)),
@@ -214,15 +217,16 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
   col += uBlueColor * (ring + ringAura);
   col += vec3(exp(-pow((dC - uRimLinePos) / max(uRimLineWidth, 0.0001), 2.0)) * uRimLine);
 
-  outA = smoothstep(1.0, 0.93, maskND);
+  outA = 1.0 - smoothstep(0.93, 1.0, maskND);
   return col;
 }
 
 void main(){
-  vec3 base = texture2D(uTex, vUv).rgb;
-  vec3 outc = base;
+  vec4 base = texture2D(uTex, vUv);
+  vec3 outc = base.rgb;
   float a = 0.0;
-  vec3 c = discLens(uCenter, uAspect, a);
+  float coverage;
+  vec3 c = discLens(uCenter, uAspect, a, coverage);
   outc = mix(outc, c, a);
   if (uVignette > 0.001) {
     vec2 vc = vUv - 0.5;
@@ -231,7 +235,9 @@ void main(){
     float vig = 1.0 - uVignette * smoothstep(0.5, 1.0, d);
     outc *= clamp(vig, 0.0, 1.0);
   }
-  gl_FragColor = vec4(outc, 1.0);
+  // Preserve source alpha through the refraction pass. The rim also contributes light.
+  float alpha = max(mix(base.a, coverage, a), max(outc.r, max(outc.g, outc.b)));
+  gl_FragColor = vec4(outc, clamp(alpha, 0.0, 1.0));
 }
 `;
 
@@ -296,19 +302,6 @@ function prefersReducedMotion() {
   );
 }
 
-function hexToNumber(background: string) {
-  const value = background.trim();
-  if (value.startsWith("#") && (value.length === 7 || value.length === 4)) {
-    const hex =
-      value.length === 4
-        ? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`
-        : value;
-    const parsed = Number.parseInt(hex.slice(1), 16);
-    return Number.isFinite(parsed) ? parsed : 0xffffff;
-  }
-  return 0xffffff;
-}
-
 export function createCarousel(
   mount: HTMLElement,
   cursorElement: HTMLElement | null,
@@ -316,7 +309,6 @@ export function createCarousel(
     items: LiquidGlassCarouselItem[];
     panelHeight: number;
     gap: number;
-    background: string;
     entry: boolean;
     onActiveChange: (index: number) => void;
     onFocusChange: (open: boolean) => void;
@@ -330,8 +322,13 @@ export function createCarousel(
 
   let W = Math.max(1, mount.clientWidth);
   let H = Math.max(1, mount.clientHeight);
-  const panelHFor = () =>
-    Math.max(120, Math.min(options.panelHeight, Math.round(H * 0.63)));
+  const widest = Math.max(...items.map(item => item.aspect ?? PORTRAIT_ASPECT));
+  const panelHFor = () => {
+    // Keep both the resting image and its expanded state inside the track.
+    const focusedWidth = (W - 20) / (widest * FOCUS.centerScale);
+    const rowWidth = W >= 900 ? (W - 4 * options.gap) / (3 * widest) : focusedWidth;
+    return Math.max(1, Math.min(options.panelHeight, H / FOCUS.centerScale, rowWidth, focusedWidth));
+  };
   let PANEL_H = panelHFor();
   const GAP = options.gap;
   const EASE = reduced ? 0.28 : 0.09;
@@ -348,7 +345,7 @@ export function createCarousel(
 
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
     return null;
   }
@@ -356,7 +353,7 @@ export function createCarousel(
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H);
-  renderer.setClearColor(hexToNumber(options.background), 1);
+  renderer.setClearColor(0x000000, 0);
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
@@ -594,8 +591,14 @@ export function createCarousel(
       if (x > half + totalWidth) x -= totalWidth * REPEATS;
 
       const centerX = x;
+      // A wide stage presents one copy of each project. On phones, reveal
+      // adjacent previews during a swipe and leave the settled slide intact.
+      const distance = Math.abs(centerX);
+      p.mat.opacity = W >= 900
+        ? 1 - THREE.MathUtils.smoothstep(distance, totalWidth * 0.43, totalWidth / 2)
+        : 1 - THREE.MathUtils.smoothstep(distance, PANEL_H * 0.4, PANEL_H * 0.78);
       const inEntry = entryActive || entrySettled;
-      if (!inEntry && (centerX < -half - buffer || centerX > half + buffer)) {
+      if (!inEntry && (p.mat.opacity === 0 || centerX < -half - buffer || centerX > half + buffer)) {
         p.mesh.visible = false;
         lastCenterX[poolIdx] = undefined;
         return;
@@ -1156,15 +1159,20 @@ export function createCarousel(
   let running = true;
   let visible = true;
 
+  let lastFrame = performance.now();
   function tick() {
     if (!running) return;
     if (!visible || document.hidden) {
       raf = 0;
       return;
     }
+    const now = performance.now();
+    const frames = Math.min(12, Math.max(0.1, (now - lastFrame) * 0.06));
+    lastFrame = now;
     if (!dragging) {
-      target += velocity;
-      velocity *= FRICTION;
+      const decay = Math.pow(FRICTION, frames);
+      target += velocity * (1 - decay) / (1 - FRICTION);
+      velocity *= decay;
       if (Math.abs(velocity) < 0.05) velocity = 0;
       if (
         !snapped &&
@@ -1181,7 +1189,7 @@ export function createCarousel(
         : snapped && !pendingFocus
           ? SNAP_EASE
           : EASE;
-    scroll += (target - scroll) * follow;
+    scroll += (target - scroll) * (1 - Math.pow(1 - follow, frames));
 
     const ci = centerIndex(scroll);
     if (ci !== lastCenter) {
@@ -1193,7 +1201,7 @@ export function createCarousel(
     prevScroll = scroll;
     const norm = Math.min(1, Math.abs(rawSpeed) / Math.max(1, SHRINK_MAX));
     const k = norm > scrollEnergy ? SHRINK_ATTACK : SHRINK_DECAY;
-    scrollEnergy += (norm - scrollEnergy) * k;
+    scrollEnergy += (norm - scrollEnergy) * (1 - Math.pow(1 - k, frames));
 
     layout();
     refreshHover();
@@ -1236,6 +1244,7 @@ export function createCarousel(
   else options.onEntryDone(true);
 
   function onResize() {
+    const selected = nearestIndex(target);
     W = Math.max(1, mount.clientWidth);
     H = Math.max(1, mount.clientHeight);
     PANEL_H = panelHFor();
@@ -1250,10 +1259,9 @@ export function createCarousel(
     renderer.setPixelRatio(ratio);
     rt.setSize(W * ratio, H * ratio);
     lensUniforms.uRes.value.set(W * ratio, H * ratio);
-    if (!userInteracted) {
-      scroll = centerForIndex(0);
-      target = scroll;
-    }
+    scroll = target = centerForIndex(selected);
+    prevScroll = scroll;
+    velocity = 0;
   }
 
   const resizeObserver = new ResizeObserver(onResize);

@@ -1,9 +1,22 @@
 const name = 'Divyansh Verma';
-const width = 780;
-const height = 136;
+const width = 720;
+const height = 158;
+const nameFont = '128px Anton';
 
 function drawName(canvas: HTMLCanvasElement | null) {
   if (!canvas) return;
+  let attached = true;
+  let stop: (() => void) | undefined;
+  document.fonts.load(nameFont, name).then(() => {
+    if (attached) stop = animateName(canvas);
+  }).catch(() => { /* The text underneath stays visible if the font fails. */ });
+  return () => {
+    attached = false;
+    stop?.();
+  };
+}
+
+function animateName(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
   if (!context) return;
 
@@ -12,9 +25,11 @@ function drawName(canvas: HTMLCanvasElement | null) {
   mask.height = height;
   const ink = mask.getContext('2d');
   if (!ink) return;
-  ink.font = '700 84px system-ui, sans-serif';
+  ink.font = nameFont;
   ink.textAlign = 'center';
-  ink.fillText(name, width / 2, 91);
+  const metrics = ink.measureText(name);
+  const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+  ink.fillText(name, width / 2, baseline, width - 24);
   const pixels = ink.getImageData(0, 0, width, height).data;
   const particles: { x: number; y: number; homeX: number; homeY: number; vx: number; vy: number }[] = [];
   for (let y = 0; y < height; y += 3) {

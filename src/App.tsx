@@ -213,13 +213,11 @@ function Projects() {
   return (
     <AnimatedSection
       id="projects"
-      className="relative z-10 max-w-6xl mx-auto px-6 py-20 md:py-28 border-t border-white/10"
+      className="relative z-10 mx-auto w-full max-w-[96rem] px-3 py-14 sm:px-6 lg:px-10 lg:py-20 border-t border-white/10"
     >
       <SectionEyebrow label="Projects" />
       <h2 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
-        Things I've
-        <br />
-        shipped.
+        Things I've shipped.
       </h2>
       <ProjectShowcase projects={PROJECTS} />
     </AnimatedSection>
@@ -284,7 +282,7 @@ function Footer() {
     <footer className="relative z-10 border-t border-white/10 py-8">
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-white/30">
         <div className="flex items-center gap-2">
-          <span>Divyansh Verma</span>
+          <span className="name-signature">Divyansh Verma</span>
         </div>
         <span>GLA University · Mathura</span>
       </div>

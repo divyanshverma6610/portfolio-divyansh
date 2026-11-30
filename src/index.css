@@ -1,6 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.name-signature, .particle-name {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+}
+
+.name-signature { font-size: 1.125rem; }
+
 @theme {
   --color-brand: #3D81E3;
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -23,8 +38,11 @@ html, body {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(9.75em, 88vw);
-  aspect-ratio: 780 / 136;
+  width: min(46rem, 88vw);
+  aspect-ratio: 720 / 158;
+  font-size: min(8.15rem, 15.5vw);
+  white-space: nowrap;
+  letter-spacing: 0;
   color: #a4f4fd;
 }
 
@@ -77,12 +95,22 @@ html, body {
   position: absolute;
   top: 0;
   width: 100%;
-  height: clamp(370px, 58vw, 580px);
+  height: clamp(23rem, min(125vw, 78svh), 49rem);
   overflow: hidden;
   border-radius: 1.4rem;
-  background: white;
-  color: #141414;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(18,27,40,.38) 52%, rgba(255,255,255,.025));
+  backdrop-filter: blur(12px);
+  color: #f4f7fa;
   visibility: hidden;
+}
+.project-stage::before { z-index: 1; }
+.project-track {
+  position: absolute;
+  inset: 3.4rem 0 4rem;
+  mask-image: linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .project-stage { height: 90svh; }
 }
 .project-stage.is-ready { position: relative; visibility: visible; }
 .project-stage-title, .project-controls {
@@ -92,13 +120,13 @@ html, body {
   white-space: nowrap;
 }
 .project-stage-title {
-  top: 5%;
+  top: 1.05rem;
   font-size: clamp(1rem, 2vw, 1.35rem);
   font-weight: 600;
   pointer-events: none;
 }
 .project-controls {
-  bottom: 3%;
+  bottom: .65rem;
   display: flex;
   gap: 1rem;
   align-items: center;
@@ -109,6 +137,7 @@ html, body {
   min-height: 44px;
   padding-inline: .8rem;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(10 16 24 / 45%);
 }
