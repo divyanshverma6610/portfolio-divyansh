@@ -152,12 +152,12 @@ html, body {
 .portrait-comparison {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: var(--portrait-aspect);
   overflow: hidden;
   border-radius: .75rem;
   background: #18151d;
 }
-.comparison-stage .portrait-comparison { width: min(100cqw, 100cqh); }
+.comparison-stage .portrait-comparison { width: min(100cqw, calc(100cqh * var(--portrait-aspect))); }
 .portrait-comparison img, .comparison-original, .comparison-print-label,
 .portrait-comparison input {
   position: absolute;

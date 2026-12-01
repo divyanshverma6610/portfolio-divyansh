@@ -179,7 +179,7 @@ const PROJECTS = [
     title: 'Portraitify',
     src: '/projects/portraitify.webp',
     original: '/projects/portraitify-original.webp',
-    aspect: 1,
+    aspect: 899 / 1007,
     description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
     link: 'https://profile-editor-101.vercel.app/',
     action: 'Open the profile editor',

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { LiquidGlassCarouselHandle, LiquidGlassCarouselItem } from './ui/liquid-glass-carousel';
 
 interface Project extends LiquidGlassCarouselItem {
@@ -8,8 +9,8 @@ interface Project extends LiquidGlassCarouselItem {
   action: string;
 }
 
-function PortraitComparison({ original, print, expanded = false }: {
-  original: string; print: string; expanded?: boolean;
+function PortraitComparison({ original, print, aspect = 1, expanded = false }: {
+  original: string; print: string; aspect?: number; expanded?: boolean;
 }) {
   const [position, setPosition] = useState(50);
   const slider = useRef<HTMLInputElement>(null);
@@ -18,7 +19,7 @@ function PortraitComparison({ original, print, expanded = false }: {
   }, [expanded]);
 
   return (
-    <div className="portrait-comparison">
+    <div className="portrait-comparison" style={{ '--portrait-aspect': aspect } as CSSProperties}>
       <img src={print} alt="Portraitify’s lilac halftone print" loading="lazy" />
       <div className="comparison-original" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
         <img src={original} alt="Original portrait" loading="lazy" />
@@ -114,7 +115,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         }}>
         <div ref={mount} className="project-track" style={{ visibility: comparing ? 'hidden' : undefined }} />
         {comparing && project.original && <div className="comparison-stage">
-          <PortraitComparison original={project.original} print={project.src} expanded />
+          <PortraitComparison original={project.original} print={project.src} aspect={project.aspect} expanded />
         </div>}
         {ready && <>
           <div className="project-stage-title" aria-live="polite">{projects[active].title}</div>
@@ -132,7 +133,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           <article key={project.title} hidden={ready && index !== active}
             className={ready ? 'max-w-2xl' : 'liquid-glass rounded-2xl p-5'}>
             {!ready && project.original && <div className="mb-4">
-              <PortraitComparison original={project.original} print={project.src} />
+              <PortraitComparison original={project.original} print={project.src} aspect={project.aspect} />
             </div>}
             {!ready && !project.original && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white/5 rounded-lg"
               src={project.src} alt="" loading="lazy" />}
