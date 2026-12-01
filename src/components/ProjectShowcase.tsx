@@ -2,9 +2,40 @@ import { useEffect, useRef, useState } from 'react';
 import type { LiquidGlassCarouselHandle, LiquidGlassCarouselItem } from './ui/liquid-glass-carousel';
 
 interface Project extends LiquidGlassCarouselItem {
+  original?: string;
   description: string;
   link: string;
   action: string;
+}
+
+function PortraitComparison({ original, print, expanded = false }: {
+  original: string; print: string; expanded?: boolean;
+}) {
+  const [position, setPosition] = useState(50);
+  const slider = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (expanded) slider.current?.focus({ preventScroll: true });
+  }, [expanded]);
+
+  return (
+    <div className="portrait-comparison">
+      <img src={print} alt="Portraitify’s lilac halftone print" loading="lazy" />
+      <div className="comparison-original" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
+        <img src={original} alt="Original portrait" loading="lazy" />
+        <span>Original</span>
+      </div>
+      <div className="comparison-print-label" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
+        <span>Halftone</span>
+      </div>
+      <div className="comparison-divider" aria-hidden="true" style={{ left: position + '%' }}>
+        <span>‹ ›</span>
+      </div>
+      <input ref={slider} type="range" min="0" max="100" value={position}
+        aria-label="Compare original portrait and halftone print"
+        aria-valuetext={`${position}% original portrait`}
+        onChange={event => setPosition(event.currentTarget.valueAsNumber)} />
+    </div>
+  );
 }
 
 export function ProjectShowcase({ projects }: { projects: Project[] }) {
@@ -55,6 +86,13 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     };
   }, [projects]);
 
+  const project = projects[active];
+  const comparing = ready && focused && Boolean(project.original);
+  function closePreview() {
+    engine.current?.closeFocus();
+    mount.current?.parentElement?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="relative mt-10">
       <div className={'liquid-glass project-stage' + (ready ? ' is-ready' : '')}
@@ -62,7 +100,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         aria-hidden={!ready} tabIndex={ready ? 0 : -1}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) {
-            if (event.key === 'Escape') engine.current?.closeFocus();
+            if (event.key === 'Escape') closePreview();
             return;
           }
           switch (event.key) {
@@ -74,11 +112,14 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           }
           event.preventDefault();
         }}>
-        <div ref={mount} className="project-track" />
+        <div ref={mount} className="project-track" style={{ visibility: comparing ? 'hidden' : undefined }} />
+        {comparing && project.original && <div className="comparison-stage">
+          <PortraitComparison original={project.original} print={project.src} expanded />
+        </div>}
         {ready && <>
           <div className="project-stage-title" aria-live="polite">{projects[active].title}</div>
           <div className="project-controls">
-            {focused ? <button onClick={() => engine.current?.closeFocus()}>Close preview</button> : <>
+            {focused ? <button onClick={closePreview}>Close preview</button> : <>
               <button onClick={() => engine.current?.previous()} aria-label="Previous project">Prev</button>
               <span>{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
               <button onClick={() => engine.current?.next()} aria-label="Next project">Next</button>
@@ -90,10 +131,15 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         {projects.map((project, index) => (
           <article key={project.title} hidden={ready && index !== active}
             className={ready ? 'max-w-2xl' : 'liquid-glass rounded-2xl p-5'}>
-            {!ready && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white/5 rounded-lg"
+            {!ready && project.original && <div className="mb-4">
+              <PortraitComparison original={project.original} print={project.src} />
+            </div>}
+            {!ready && !project.original && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white/5 rounded-lg"
               src={project.src} alt="" loading="lazy" />}
             <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
             <p className="text-base leading-relaxed text-white/75">{project.description}</p>
+            {ready && !focused && project.original && <button type="button" onClick={() => engine.current?.openFocus()}
+              className="mt-2 mr-5 py-2 cursor-pointer text-sm text-white underline underline-offset-4">Compare original and print</button>}
             <a href={project.link} target="_blank" rel="noopener noreferrer"
               className="inline-block mt-2 py-2 text-sm font-medium text-[#a4f4fd] underline underline-offset-4 hover:text-white">{project.action}</a>
           </article>

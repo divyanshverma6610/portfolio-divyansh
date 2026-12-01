@@ -36,30 +36,6 @@ function AnimatedSection({
   );
 }
 
-/* ─── Navbar ─── */
-
-function Navbar() {
-  return (
-    <motion.nav
-      initial={{ opacity: 1, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      aria-label="Main navigation"
-      className="relative z-20 max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2"
-    >
-      
-      <a
-        href="https://www.instagram.com/_._._divyansh"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hidden md:inline-flex rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:bg-white/90"
-      >
-        ig
-      </a>
-    </motion.nav>
-  );
-}
-
 /* ─── Hero ─── */
 
 function Hero() {
@@ -202,6 +178,7 @@ const PROJECTS = [
   {
     title: 'Portraitify',
     src: '/projects/portraitify.webp',
+    original: '/projects/portraitify-original.webp',
     aspect: 1,
     description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
     link: 'https://profile-editor-101.vercel.app/',
@@ -312,7 +289,6 @@ export default function App() {
       <div className="hidden md:block pointer-events-none fixed inset-y-0 left-1/2 translate-x-[calc(-50%+36rem)] w-px bg-white/10 z-[5]" />
 
       {/* Content */}
-      <Navbar />
       <Hero />
       <Projects />
       <Education />
