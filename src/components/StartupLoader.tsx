@@ -13,6 +13,7 @@ export function StartupLoader() {
           </div>
         ))}
       </div>
+      <button type="button" className="startup-skip" hidden>Open portfolio now</button>
     </dialog>
   );
 }

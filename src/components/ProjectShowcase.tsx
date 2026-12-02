@@ -20,9 +20,9 @@ function PortraitComparison({ original, print, aspect = 1, expanded = false }: {
 
   return (
     <div className="portrait-comparison" style={{ '--portrait-aspect': aspect } as CSSProperties}>
-      <img src={print} alt="Portraitify’s lilac halftone print" loading="lazy" />
+      <img src={print} alt="Portraitify’s lilac halftone print" loading="eager" />
       <div className="comparison-original" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        <img src={original} alt="Original portrait" loading="lazy" />
+        <img src={original} alt="Original portrait" loading="eager" />
         <span>Original</span>
       </div>
       <div className="comparison-print-label" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
@@ -42,50 +42,76 @@ function PortraitComparison({ original, print, aspect = 1, expanded = false }: {
 export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const mount = useRef<HTMLDivElement>(null);
   const engine = useRef<LiquidGlassCarouselHandle | null>(null);
-  const [ready, setReady] = useState(false);
+  const [view, setView] = useState<'loading' | 'carousel' | 'cards'>('loading');
+  const ready = view === 'carousel';
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     const host = mount.current;
     if (!host) return;
-    let disposed = false;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    async function enable() {
-      const { createCarousel } = await import('./ui/liquid-glass-carousel');
-      if (disposed || motion.matches || engine.current || !host) return;
-      engine.current = createCarousel(host, null, {
-        items: projects, panelHeight: 620, gap: 16, entry: false,
-        onActiveChange: setActive, onFocusChange: setFocused, onEntryDone: () => {},
-      });
-      setReady(Boolean(engine.current));
+    let generation = 0;
+    async function decode(src: string) {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image;
     }
+    const images = Promise.all(projects.map(async project => {
+      const [image] = await Promise.all([
+        decode(project.src),
+        project.original && decode(project.original),
+      ]);
+      return { ...project, image };
+    }));
+
     function restoreCards() {
-      if (disposed) return;
       engine.current?.destroy();
       engine.current = null;
-      setReady(false);
+      setView('cards');
       setFocused(false);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !motion.matches) void enable().catch(restoreCards);
-    }, { rootMargin: '180px' });
-    function syncMotion() {
-      if (motion.matches) restoreCards();
-      else void enable().catch(restoreCards);
+
+    async function prepare() {
+      const attempt = ++generation;
+      if (engine.current && !motion.matches) return;
+      try {
+        const [items, module] = await Promise.all([
+          images,
+          motion.matches ? null : import('./ui/liquid-glass-carousel'),
+        ]);
+        if (attempt !== generation || !host) return;
+        if (module) {
+          engine.current = module.createCarousel(host, null, {
+            items, panelHeight: 620, gap: 16, entry: false,
+            onActiveChange: setActive, onFocusChange: setFocused, onEntryDone: () => {},
+            onFirstFrame: () => setView('carousel'), onRenderError: restoreCards,
+          });
+          if (engine.current) return;
+        }
+      } catch {
+        if (attempt !== generation) return;
+      }
+      restoreCards();
     }
+
+    void prepare();
     host.addEventListener('webglcontextlost', restoreCards, true);
-    observer.observe(host);
-    motion.addEventListener('change', syncMotion);
+    motion.addEventListener('change', prepare);
     return () => {
-      disposed = true;
-      observer.disconnect();
+      generation++;
       host.removeEventListener('webglcontextlost', restoreCards, true);
-      motion.removeEventListener('change', syncMotion);
+      motion.removeEventListener('change', prepare);
       engine.current?.destroy();
       engine.current = null;
     };
   }, [projects]);
+
+  // Effects run after React has committed the carousel or the accessible fallback.
+  useEffect(() => {
+    if (view !== 'loading') document.dispatchEvent(new Event('portfolio-projects-ready'));
+  }, [view]);
 
   const project = projects[active];
   const comparing = ready && focused && Boolean(project.original);
@@ -136,7 +162,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               <PortraitComparison original={project.original} print={project.src} aspect={project.aspect} />
             </div>}
             {!ready && !project.original && <img className="mb-4 w-full aspect-[4/5] object-contain bg-white/5 rounded-lg"
-              src={project.src} alt="" loading="lazy" />}
+              src={project.src} alt="" loading="eager" />}
             <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
             <p className="text-base leading-relaxed text-white/75">{project.description}</p>
             {ready && !focused && project.original && <button type="button" onClick={() => engine.current?.openFocus()}

@@ -1,5 +1,5 @@
 import { motion, useInView } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { ParticleName } from './ParticleName';
 
@@ -270,15 +270,12 @@ function Footer() {
 /* ─── App ─── */
 
 export default function App() {
-  useEffect(() => {
-    document.dispatchEvent(new Event('portfolio-ready'));
-  }, []);
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#0c0c0c] text-white">
       {/* Fixed fullscreen background video */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <video
+          poster="/background-poster.webp"
           autoPlay
           loop
           muted

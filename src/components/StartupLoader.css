@@ -37,6 +37,18 @@
 #portfolio-startup[open] { display: grid; place-items: center; }
 #portfolio-startup::backdrop { background: #0c0c0c; }
 
+.startup-skip {
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  justify-self: center;
+  padding: .65rem 1rem;
+  color: #c3efff;
+  background: #101b24;
+  border: 1px solid #395161;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .startup-stack {
   scale: 3;
   height: 50px;

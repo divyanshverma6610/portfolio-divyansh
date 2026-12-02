@@ -278,13 +278,6 @@ type PoolItem = {
   mesh: THREE.Mesh;
   mat: THREE.MeshBasicMaterial;
   srcIndex: number;
-  bound: boolean;
-};
-
-type Source = {
-  tex: THREE.Texture | null;
-  aspect: number;
-  locked: boolean;
 };
 
 export type LiquidGlassCarouselHandle = {
@@ -306,7 +299,9 @@ export function createCarousel(
   mount: HTMLElement,
   cursorElement: HTMLElement | null,
   options: {
-    items: LiquidGlassCarouselItem[];
+    items: (LiquidGlassCarouselItem & { image: HTMLImageElement })[];
+    onFirstFrame: () => void;
+    onRenderError: () => void;
     panelHeight: number;
     gap: number;
     entry: boolean;
@@ -373,38 +368,14 @@ export function createCarousel(
   );
   camera.position.z = 10;
 
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin("anonymous");
-  const sources: Source[] = items.map((img) => {
-    const s: Source = {
-      tex: null,
-      aspect: img.aspect || PORTRAIT_ASPECT,
-      locked: img.aspect != null,
-    };
-    loader.load(
-      img.src,
-      (tex) => {
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = true;
-        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        tex.colorSpace = THREE.SRGBColorSpace;
-        if (!s.locked && tex.image) {
-          s.aspect = tex.image.width / tex.image.height;
-        }
-        s.tex = tex;
-        recomputeTotal();
-        if (!userInteracted) {
-          scroll = centerForIndex(0);
-          target = scroll;
-        }
-      },
-      undefined,
-      () => {
-        s.aspect = s.aspect || PORTRAIT_ASPECT;
-      },
-    );
-    return s;
+  const sources = items.map(({ image, aspect }) => {
+    const tex = new THREE.Texture(image);
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return { tex, aspect: aspect ?? image.naturalWidth / image.naturalHeight };
   });
 
   function slotWidth(srcIndex: number) {
@@ -469,19 +440,18 @@ export function createCarousel(
   for (let r = 0; r < REPEATS; r++) {
     for (let i = 0; i < sources.length; i++) {
       const mat = new THREE.MeshBasicMaterial({
-        color: 0xdddddd,
+        map: sources[i].tex,
         transparent: true,
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 1), mat);
       mesh.visible = false;
       scene.add(mesh);
-      pool.push({ mesh, mat, srcIndex: i, bound: false });
+      pool.push({ mesh, mat, srcIndex: i });
     }
   }
 
   let scroll = centerForIndex(0);
   let target = scroll;
-  let userInteracted = false;
   let velocity = 0;
   let prevScroll = 0;
   let scrollEnergy = 0;
@@ -608,13 +578,6 @@ export function createCarousel(
       const shrink = 1 - 0.25 * scrollEnergy;
       const h = PANEL_H * shrink;
       const wPx = src.aspect * PANEL_H * shrink;
-
-      if (src.tex && !p.bound) {
-        p.mat.map = src.tex;
-        p.mat.color.set(0xffffff);
-        p.mat.needsUpdate = true;
-        p.bound = true;
-      }
 
       let y = 0;
       const isFocused = focusState.active && focusState.poolIdx === poolIdx;
@@ -810,7 +773,6 @@ export function createCarousel(
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
     e.preventDefault();
     if (inputLocked()) return;
-    userInteracted = true;
     pendingFocus = null;
     target += (e.deltaX || e.deltaY) * WHEEL;
     lastInput = performance.now();
@@ -840,7 +802,6 @@ export function createCarousel(
     setView(false);
     velocity = 0;
     pendingFocus = null;
-    userInteracted = true;
     snapped = false;
     lastInput = dragMoveT;
   }
@@ -922,7 +883,6 @@ export function createCarousel(
       openFocus();
       return;
     }
-    userInteracted = true;
     velocity = 0;
     target = centerForIndex(nearestIndex(scroll + hit.centerX));
     snapped = true;
@@ -1138,7 +1098,6 @@ export function createCarousel(
 
   function step(direction: number) {
     if (inputLocked()) return;
-    userInteracted = true;
     velocity = 0;
     pendingFocus = null;
     target = centerForIndex(nearestIndex(scroll) + direction);
@@ -1158,11 +1117,12 @@ export function createCarousel(
   let raf = 0;
   let running = true;
   let visible = true;
+  let firstFrameDrawn = false;
 
   let lastFrame = performance.now();
   function tick() {
     if (!running) return;
-    if (!visible || document.hidden) {
+    if ((!visible && firstFrameDrawn) || document.hidden) {
       raf = 0;
       return;
     }
@@ -1227,10 +1187,19 @@ export function createCarousel(
       lensUniforms[key].value = lensFxFull[key] * fx;
     }
 
-    renderer.setRenderTarget(rt);
-    renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
-    renderer.render(lensScene, lensCam);
+    try {
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(lensScene, lensCam);
+    } catch {
+      options.onRenderError();
+      return;
+    }
+    if (!firstFrameDrawn) {
+      firstFrameDrawn = true;
+      options.onFirstFrame();
+    }
     raf = requestAnimationFrame(tick);
   }
 
