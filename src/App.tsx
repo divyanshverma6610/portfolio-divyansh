@@ -1,6 +1,7 @@
 import { motion, useInView } from 'motion/react';
 import { useRef } from 'react';
 import { ProjectShowcase } from './components/ProjectShowcase';
+import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
 
 /* ─── Reusable Section Eyebrow ─── */
@@ -71,24 +72,8 @@ function Hero() {
         transition={{ delay: 0.7, duration: 0.7, ease: 'easeOut' }}
         className="mt-8 flex flex-wrap justify-center gap-3"
       >
-        <a
-          href="https://www.linkedin.com/in/divyanshverma6610/"
-          target="_blank"
-          rel="noopener noreferrer"
-         // className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors"
-          className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
-        >
-          <span>LinkedIn</span>
-        </a>
-        <a
-          href="https://github.com/divyanshverma6610"
-          target="_blank"
-          rel="noopener noreferrer"
-         // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-        >
-          <span>GitHub</span>
-        </a>
+        <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/" accent>LinkedIn</ActionLink>
+        <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
       </motion.div>
 
       <motion.p
@@ -228,24 +213,8 @@ function Contact() {
         </p>
 
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="https://www.linkedin.com/in/divyanshverma6610/"
-            target="_blank"
-            rel="noopener noreferrer"
-           // className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors"
-            className="inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2.5 text-sm font-medium hover:bg-white/90 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
-          >
-            <span>Connect on LinkedIn</span>
-          </a>
-          <a
-            href="https://github.com/divyanshverma6610"
-            target="_blank"
-            rel="noopener noreferrer"
-           // className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white px-5 py-2.5 text-sm font-medium hover:bg-white/5 transition-colors hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-          >
-            <span>GitHub</span>
-          </a>
+          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/" accent>Connect on LinkedIn</ActionLink>
+          <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
         </div>
       </div>
     </AnimatedSection>

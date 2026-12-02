@@ -509,6 +509,7 @@ export function createCarousel(
 
   const focusState = {
     active: false,
+    closing: false,
     srcIndex: -1,
     poolIdx: -1,
     lensFx: entryOn ? 0 : 1,
@@ -949,7 +950,8 @@ export function createCarousel(
   }
 
   function closeFocus() {
-    if (!focusState.active) return;
+    if (!focusState.active || focusState.closing) return;
+    focusState.closing = true;
     if (focusState.anim) focusState.anim.kill();
 
     const focusX = lastCenterX[focusState.poolIdx] || 0;
@@ -967,12 +969,13 @@ export function createCarousel(
       return { idx: o.idx, rank };
     });
 
-    options.onFocusChange(false);
     const scaleProxy = { v: focusScale };
     const tl = gsap.timeline({
       onComplete: () => {
         focusState.active = false;
+        focusState.closing = false;
         focusState.srcIndex = -1;
+        options.onFocusChange(false);
         updateCursor();
       },
     });

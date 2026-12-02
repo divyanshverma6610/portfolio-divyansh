@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Columns2, X } from 'lucide-react';
+import { ActionLink } from './ActionLink';
 import type { CSSProperties } from 'react';
 import type { LiquidGlassCarouselHandle, LiquidGlassCarouselItem } from './ui/liquid-glass-carousel';
 
@@ -146,10 +148,14 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         {ready && <>
           <div className="project-stage-title" aria-live="polite">{projects[active].title}</div>
           <div className="project-controls">
-            {focused ? <button onClick={closePreview}>Close preview</button> : <>
-              <button onClick={() => engine.current?.previous()} aria-label="Previous project">Prev</button>
-              <span>{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
-              <button onClick={() => engine.current?.next()} aria-label="Next project">Next</button>
+            {focused ? <button className="glass-button" onClick={closePreview}>
+              <X size={16} aria-hidden="true" /> Close preview
+            </button> : <>
+              <button className="glass-button glass-button-round" onClick={() => engine.current?.previous()}
+                aria-label="Previous project" title="Previous project"><ArrowLeft size={18} aria-hidden="true" /></button>
+              <span className="project-count">{String(active + 1).padStart(2, '0')} <span>/ {String(projects.length).padStart(2, '0')}</span></span>
+              <button className="glass-button glass-button-round" onClick={() => engine.current?.next()}
+                aria-label="Next project" title="Next project"><ArrowRight size={18} aria-hidden="true" /></button>
             </>}
           </div>
         </>}
@@ -165,10 +171,14 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               src={project.src} alt="" loading="eager" />}
             <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
             <p className="text-base leading-relaxed text-white/75">{project.description}</p>
-            {ready && !focused && project.original && <button type="button" onClick={() => engine.current?.openFocus()}
-              className="mt-2 mr-5 py-2 cursor-pointer text-sm text-white underline underline-offset-4">Compare original and print</button>}
-            <a href={project.link} target="_blank" rel="noopener noreferrer"
-              className="inline-block mt-2 py-2 text-sm font-medium text-[#a4f4fd] underline underline-offset-4 hover:text-white">{project.action}</a>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <ActionLink href={project.link} accent>{project.action}</ActionLink>
+              {ready && !focused && project.original && (
+                <button type="button" className="glass-button" onClick={() => engine.current?.openFocus()}>
+                  <Columns2 size={16} aria-hidden="true" /> Compare original and print
+                </button>
+              )}
+            </div>
           </article>
         ))}
       </div>
