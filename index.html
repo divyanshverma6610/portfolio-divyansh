@@ -6,8 +6,31 @@
     <meta name="description" content="Explore Divyansh Verma’s web development portfolio, including Infinite Tile Gallery, OpenTodoBoard, and Portraitify, a profile photo editor. Divyansh studies at GLA University in Mathura." />
     <link rel="canonical" href="https://www.divyanshverma.in/" />
     <title>Divyansh Verma — Portfolio</title>
+    <!--startup-style-->
   </head>
   <body>
+    <!--startup-loader-->
+    <script>
+      (() => {
+        const loader = document.getElementById('portfolio-startup');
+        const show = setTimeout(() => loader.showModal(), 180);
+        // Keep the prerendered portfolio accessible if the app bundle never starts.
+        const fallback = setTimeout(dismiss, 12000);
+        function onScriptError(event) {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') dismiss();
+        }
+        function dismiss() {
+          clearTimeout(show);
+          clearTimeout(fallback);
+          loader.remove();
+          document.removeEventListener('portfolio-ready', dismiss);
+          document.removeEventListener('error', onScriptError, true);
+        }
+        document.addEventListener('portfolio-ready', dismiss);
+        document.addEventListener('error', onScriptError, true);
+      })();
+    </script>
+    <!--app-styles-->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
