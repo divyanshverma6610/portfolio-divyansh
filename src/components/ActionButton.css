@@ -1,0 +1,96 @@
+/*! From Uiverse.io by Masoodaykhan - https://uiverse.io/Masoodaykhan/splendid-ape-52
+    MIT License, Copyright (c) nathAd17 (nathan ady), Masoodaykhan (Masood Ahmed Khan)
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE. */
+
+.glass-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 2px solid rgb(255 255 255 / 78%);
+  border-radius: 999px;
+  background: linear-gradient(155deg, #191919, #080808 70%);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 0 9px rgb(255 255 255 / 11%);
+  color: var(--action-ink, #fafafa);
+  font: 400 1.125rem/1.5 Inter, system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.glass-button[hidden] { display: none; }
+.glass-button::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  transform: translate(var(--action-slide, -100%), -50%) scale(var(--action-scale, 1));
+  transition: transform var(--action-duration, 700ms) cubic-bezier(.4, 0, .2, 1);
+}
+.glass-link-arrow {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: .5rem;
+  border: 1px solid #494949;
+  border-radius: 50%;
+  background: #fafafa;
+  fill: #171717;
+  transform: rotate(var(--action-angle, 45deg));
+  transition: transform 300ms linear;
+}
+.glass-button-round { width: 44px; height: 44px; padding: 0; }
+.glass-button svg { flex-shrink: 0; }
+.glass-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (min-width: 64rem) {
+  .glass-button { font-weight: 600; }
+}
+@media (hover: hover) {
+  .glass-button:hover {
+    --action-slide: 0%;
+    --action-scale: 2;
+    --action-duration: 500ms;
+    --action-angle: 90deg;
+    --action-ink: #000;
+  }
+}
+.glass-button:is(:focus-visible, :active) {
+  --action-slide: 0%;
+  --action-scale: 2;
+  --action-duration: 500ms;
+  --action-angle: 90deg;
+  --action-ink: #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-button::before, .glass-link-arrow { transition: none; }
+}

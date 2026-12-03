@@ -19,7 +19,9 @@ function startupShell(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html) {
-        const css = readFileSync(path.join(__dirname, "src/components/StartupLoader.css"), "utf8");
+        const css = ["StartupLoader.css", "ActionButton.css"]
+          .map(file => readFileSync(path.join(__dirname, "src/components", file), "utf8"))
+          .join("\n");
         const markup = renderToStaticMarkup(createElement(StartupLoader));
         const stylesheets: string[] = [];
         const shell = html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/g, tag => {

@@ -91,67 +91,6 @@ html, body {
   pointer-events: none;
 }
 
-/* Shared controls for the portfolio's dark glass surfaces. */
-.glass-button {
-  --glass-surface: rgb(13 21 30 / 88%);
-  --glass-rim: rgb(190 221 236 / 30%);
-  --glass-highlight: rgb(198 226 245 / 12%);
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .6rem;
-  min-height: 44px;
-  padding: .56rem 1rem;
-  border: 1px solid var(--glass-rim);
-  border-radius: 999px;
-  color: #eaf2f6;
-  background: linear-gradient(155deg, var(--glass-highlight), transparent 68%), var(--glass-surface);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 3px 10px rgb(0 0 0 / 22%);
-  backdrop-filter: blur(10px);
-  font-size: .875rem;
-  font-weight: 550;
-  line-height: 1.25;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-}
-.glass-button[hidden] { display: none; }
-.glass-button-accent {
-  --glass-surface: rgb(14 42 57 / 94%);
-  --glass-rim: rgb(151 230 249 / 56%);
-  --glass-highlight: rgb(124 218 247 / 22%);
-  color: #e9fbff;
-}
-.glass-button svg { flex: none; }
-.glass-link-arrow {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: -.4rem;
-  border-radius: 50%;
-  color: #d5f5ff;
-  background: rgb(198 235 255 / 10%);
-}
-.glass-button-accent .glass-link-arrow { color: #152e3b; background: #afebfa; }
-.glass-button-round { width: 44px; padding: 0; }
-.glass-button:focus-visible { outline: 2px solid #a4f4fd; outline-offset: 3px; }
-@media (hover: hover) {
-  .glass-button:hover {
-    border-color: #91d9ed;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 3px 16px rgb(91 202 240 / 18%);
-  }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .glass-button:hover { transform: translateY(-1px); }
-  .glass-button:active { transform: translateY(0); }
-}
-.glass-button:active { border-color: #b7edff; }
-@media (prefers-reduced-motion: reduce) {
-  .glass-button { transition: none; }
-}
-
 .project-stage {
   position: absolute;
   top: 0;

@@ -72,7 +72,7 @@ function Hero() {
         transition={{ delay: 0.7, duration: 0.7, ease: 'easeOut' }}
         className="mt-8 flex flex-wrap justify-center gap-3"
       >
-        <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/" accent>LinkedIn</ActionLink>
+        <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
         <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
       </motion.div>
 
@@ -213,7 +213,7 @@ function Contact() {
         </p>
 
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/" accent>Connect on LinkedIn</ActionLink>
+          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">Connect on LinkedIn</ActionLink>
           <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
         </div>
       </div>

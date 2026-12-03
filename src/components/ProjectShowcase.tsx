@@ -172,7 +172,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
             <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
             <p className="text-base leading-relaxed text-white/75">{project.description}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <ActionLink href={project.link} accent>{project.action}</ActionLink>
+              <ActionLink href={project.link}>{project.action}</ActionLink>
               {ready && !focused && project.original && (
                 <button type="button" className="glass-button" onClick={() => engine.current?.openFocus()}>
                   <Columns2 size={16} aria-hidden="true" /> Compare original and print
