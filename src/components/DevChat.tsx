@@ -1,0 +1,129 @@
+import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { answerQuestion, greeting, mainChoices, projectChoices, type GuideReply } from '../devGuide';
+import './DevChat.css';
+
+function DevAvatar({ src }: { src?: string }) {
+  return (
+    <span className="dev-avatar" aria-hidden="true">
+      {src ? <img src={src} alt="" /> : <span className="dev-eyes" />}
+    </span>
+  );
+}
+
+type Turn = { question: string; reply: GuideReply };
+
+export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
+  const [open, setOpen] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState('');
+  const panelId = useId();
+  const title = useRef<HTMLHeadingElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
+  const focusReply = useRef(false);
+  const choices = turns[turns.length - 1]?.reply.showProjects ? projectChoices : mainChoices;
+
+  useEffect(() => {
+    if (!open) return;
+    title.current?.focus({ preventScroll: true });
+    // Keep the composer above mobile keyboards that resize only the visual viewport.
+    const viewport = window.visualViewport;
+    const element = dock.current;
+    if (!viewport || !element) return;
+    function fitViewport() {
+      if (!viewport || !element) return;
+      element.style.setProperty('--dev-view-height', viewport.height + 'px');
+      element.style.setProperty('--dev-keyboard', Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px');
+    }
+    fitViewport();
+    viewport.addEventListener('resize', fitViewport);
+    viewport.addEventListener('scroll', fitViewport);
+    return () => {
+      viewport.removeEventListener('resize', fitViewport);
+      viewport.removeEventListener('scroll', fitViewport);
+      element.style.removeProperty('--dev-view-height');
+      element.style.removeProperty('--dev-keyboard');
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !thread.current) return;
+    thread.current.scrollTop = thread.current.scrollHeight;
+    if (focusReply.current) {
+      latest.current?.focus({ preventScroll: true });
+      focusReply.current = false;
+    }
+  }, [turns, open]);
+
+  function send(value: string, fromKeyboardChoice = false) {
+    const question = value.trim();
+    if (!question) return;
+    const reply = answerQuestion(question);
+    focusReply.current = fromKeyboardChoice;
+    setTurns(previous => [...previous, { question, reply }]);
+  }
+
+  function close() {
+    setOpen(false);
+    launcher.current?.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className="dev-dock" ref={dock} onKeyDown={event => {
+      if (open && event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+      }
+    }}>
+      <button ref={launcher} type="button" className="dev-launcher"
+        aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog"
+        onClick={() => open ? close() : setOpen(true)}>
+        <span className="dev-pill">Chat with Dev</span>
+        <DevAvatar src={avatarSrc} />
+      </button>
+      <section id={panelId} hidden={!open} className="dev-panel" role="dialog" aria-labelledby={panelId + '-title'}>
+        <header className="dev-header">
+          <div>
+            <h2 id={panelId + '-title'} ref={title} tabIndex={-1}>Dev</h2>
+            <p>Portfolio guide</p>
+          </div>
+          <button type="button" className="dev-close" aria-label="Close chat" onClick={close}><X size={18} /></button>
+        </header>
+        <div className="dev-thread" ref={thread} role="region" aria-label="Chat history" tabIndex={0}>
+          <div className="dev-log" role="log" aria-label="Conversation with Dev" aria-relevant="additions">
+            <p className="dev-message"><span className="sr-only">Dev: </span>{greeting}</p>
+            {turns.map(({ question, reply }, index) => (
+              <div className="dev-turn" key={index}>
+                <p className="dev-question"><span className="sr-only">You: </span>{question}</p>
+                <div className="dev-message" tabIndex={-1} ref={index === turns.length - 1 ? latest : undefined}>
+                  <p><span className="sr-only">Dev: </span>{reply.text}</p>
+                  {reply.links?.map(link => (
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label}<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="dev-options" role="group" aria-label="Suggested replies">
+            {choices.map(choice => <button type="button" key={choice} onClick={event => send(choice, event.detail === 0)}>{choice}</button>)}
+          </div>
+        </div>
+        <form className="dev-compose" onSubmit={event => {
+          event.preventDefault();
+          if (!draft.trim()) return;
+          send(draft);
+          setDraft('');
+        }}>
+          <input aria-label="Your question for Dev" placeholder="Ask Dev a question…" autoComplete="off"
+            maxLength={500} value={draft} onChange={event => setDraft(event.target.value)} />
+          <button type="submit" aria-label="Send question" disabled={!draft.trim()}><ArrowUp size={18} /></button>
+        </form>
+      </section>
+    </div>
+  );
+}

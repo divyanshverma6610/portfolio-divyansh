@@ -1,5 +1,6 @@
 import { motion, useInView } from 'motion/react';
 import { useEffect, useRef } from 'react';
+import { DevChat } from './components/DevChat';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
@@ -133,20 +134,19 @@ export default function App({ page }: { page: Page }) {
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
-  if (page === 'home') {
-    return (
-      <TopoBackground className="portfolio-shell home-page">
-        <Header page={page} />
-        <Hero />
-      </TopoBackground>
-    );
-  }
-  const Background = page === 'projects' ? TopoBackground : InkBackground;
+  const Background = page === 'contact' ? InkBackground : TopoBackground;
   return (
-    <Background className={`portfolio-shell section-page ${page}-page`}>
-      <Header page={page} />
-      <main>{page === 'projects' ? <Projects /> : <Contact />}</main>
-      <Footer />
-    </Background>
+    <>
+      <Background className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
+        <Header page={page} />
+        {page === 'home' ? <Hero /> : (
+          <>
+            <main>{page === 'projects' ? <Projects /> : <Contact />}</main>
+            <Footer />
+          </>
+        )}
+      </Background>
+      <DevChat />
+    </>
   );
 }

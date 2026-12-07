@@ -278,6 +278,13 @@ html, body {
   .landing-bio { max-width: 26rem; }
   .landing-bottom { align-items: flex-start; flex-direction: column; }
 }
+/* Leave space for Dev alongside the bottom links, or below them on small screens. */
+@media (min-width: 48rem) {
+  .landing-bottom, .section-page footer { padding-right: 11rem; }
+}
+@media (max-width: 47.999rem) {
+  .landing, .section-page footer { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-header nav a::after { transition: none; }
 }
