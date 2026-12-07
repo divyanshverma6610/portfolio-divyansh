@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
 import InkBackground from './components/InkBackground';
 import ReceiptPrinter from './components/ReceiptPrinter';
+import ContactRecord from './components/ContactRecord';
 import SwitchButton from './components/SwitchButton';
 import { sections, socialProfiles, type Page } from './pages';
 import { PROJECTS } from './projects';
@@ -105,6 +106,7 @@ function Contact() {
       <div className="contact-intro">
         <h1 data-ink-title>Get in touch</h1>
         <p>I’m open to projects and collaborations. Reach me on LinkedIn or explore my work on GitHub.</p>
+        <ContactRecord />
       </div>
       <ReceiptPrinter />
     </section>
