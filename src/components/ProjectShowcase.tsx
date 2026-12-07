@@ -112,7 +112,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 
   // Effects run after React has committed the carousel or the accessible fallback.
   useEffect(() => {
-    if (view !== 'loading') document.dispatchEvent(new Event('portfolio-projects-ready'));
+    if (view !== 'loading') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [view]);
 
   const project = projects[active];

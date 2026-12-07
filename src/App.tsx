@@ -1,8 +1,11 @@
 import { motion, useInView } from 'motion/react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
+import { ArrowRight } from 'lucide-react';
+import DrapeBackground from './components/DrapeBackground';
+import { sections, type Page } from './pages';
 
 /* ─── Reusable Section Eyebrow ─── */
 
@@ -39,52 +42,38 @@ function AnimatedSection({
 
 /* ─── Hero ─── */
 
+function Header({ page }: { page: Page }) {
+  return (
+    <header className="site-header">
+      <a className="brand-mark" href="/" aria-label="Divyansh Verma home" aria-current={page === 'home' ? 'page' : undefined}>DV<span>.</span></a>
+      <nav aria-label="Main navigation">
+        {sections.map(({ id, label }) => (
+          <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
 function Hero() {
   return (
-    <section id="about" className="relative z-10 pt-16 md:pt-28 pb-20 text-center flex flex-col items-center px-6">
-      <motion.h1
-        initial={{ opacity: 1, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          delay: 0.3,
-          duration: 0.8,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="text-4xl md:text-7xl font-semibold tracking-tight leading-[0.9]"
-      >
-        <span className="block">Hi, I'm </span>
-        <ParticleName />
-      </motion.h1>
-
-      <motion.p
-        initial={{ opacity: 1, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
-        className="mt-8 text-white/60 max-w-md text-base leading-[1.5]"
-      >
-        A developer currently studying at GLA University, Mathura. I
-        build web apps, experiment with AI, and turn ideas into real products.
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 1, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.7, ease: 'easeOut' }}
-        className="mt-8 flex flex-wrap justify-center gap-3"
-      >
-        <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
-        <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
-      </motion.div>
-
-      <motion.p
-        initial={{ opacity: 1 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.9, duration: 0.7 }}
-        className="mt-6 text-xs text-white/40"
-      >
-        Mathura, Uttar Pradesh · Open to opportunities
-      </motion.p>
-    </section>
+    <DrapeBackground wind={0.85}>
+      <main id="about" className="landing">
+        <div className="landing-intro">
+          <p className="landing-greeting">Hi, I’m</p>
+          <h1><ParticleName /></h1>
+          <p className="landing-bio">I’m a developer studying at GLA University, Mathura. I build web apps, experiment with AI, and turn ideas into real products.</p>
+          <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+        <div className="landing-bottom">
+          <p className="landing-status"><span>Mathura, Uttar Pradesh</span><span>Open to opportunities</span></p>
+          <div className="landing-socials">
+            <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
+            <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
+          </div>
+        </div>
+      </main>
+    </DrapeBackground>
   );
 }
 
@@ -112,9 +101,9 @@ function Education() {
       className="relative z-10 max-w-6xl mx-auto px-6 py-20 md:py-28 border-t border-white/10"
     >
       <SectionEyebrow label="Education" />
-      <h2 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
+      <h1 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
         College & School
-      </h2>
+      </h1>
 
       <div className="mt-10 grid md:grid-cols-2 gap-5">
         {EDUCATION.map((edu) => (
@@ -178,9 +167,9 @@ function Projects() {
       className="relative z-10 mx-auto w-full max-w-[96rem] px-3 py-14 sm:px-6 lg:px-10 lg:py-20 border-t border-white/10"
     >
       <SectionEyebrow label="Projects" />
-      <h2 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
+      <h1 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
         Things I've shipped.
-      </h2>
+      </h1>
       <ProjectShowcase projects={PROJECTS} />
     </AnimatedSection>
   );
@@ -201,11 +190,11 @@ function Contact() {
           }}
         />
 
-        <h2 className="relative text-4xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
+        <h1 className="relative text-4xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
           Let's build
           <br />
           something.
-        </h2>
+        </h1>
 
         <p className="relative mt-6 text-white/60 max-w-md mx-auto text-sm leading-[1.6]">
           I'm always open to new projects, collaborations, and conversations.
@@ -238,32 +227,23 @@ function Footer() {
 
 /* ─── App ─── */
 
-export default function App() {
+export default function App({ page }: { page: Page }) {
+  useEffect(() => {
+    // Projects signals readiness after the gallery has drawn its first frame.
+    if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
+  }, [page]);
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#0c0c0c] text-white">
-      {/* Fixed fullscreen background video */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <video
-          poster="/background-poster.webp"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover pointer-events-none"
-          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_064122_c4750c0e-7476-4b44-94a2-a85a65c63bf2.mp4"
-        />
-      </div>
-
-      {/* Fixed vertical guide lines */}
-      <div className="hidden md:block pointer-events-none fixed inset-y-0 left-1/2 -translate-x-[calc(50%+36rem)] w-px bg-white/10 z-[5]" />
-      <div className="hidden md:block pointer-events-none fixed inset-y-0 left-1/2 translate-x-[calc(-50%+36rem)] w-px bg-white/10 z-[5]" />
-
-      {/* Content */}
-      <Hero />
-      <Projects />
-      <Education />
-      <Contact />
-      <Footer />
+    <div className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page')}>
+      <Header page={page} />
+      {page === 'home' ? <Hero /> : <>
+        <main>
+          {page === 'projects' && <Projects />}
+          {page === 'education' && <Education />}
+          {page === 'contact' && <Contact />}
+        </main>
+        <Footer />
+      </>}
     </div>
   );
 }

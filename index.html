@@ -12,6 +12,17 @@
     <!--startup-loader-->
     <script>
       (() => {
+        // Preserve bookmarks from the original one-page portfolio.
+        function openBookmarkedSection() {
+          const section = location.hash.slice(1);
+          if (location.pathname === '/' && ['projects', 'education', 'contact'].includes(section)) {
+            location.replace('/' + section + location.search);
+            return true;
+          }
+          return false;
+        }
+        if (openBookmarkedSection()) return;
+        window.addEventListener('hashchange', openBookmarkedSection);
         const loader = document.getElementById('portfolio-startup');
         loader.showModal();
         const skip = loader.querySelector('button');
@@ -28,7 +39,7 @@
         skip.addEventListener('click', dismiss);
         document.addEventListener('error', onScriptError, true);
         Promise.all([
-          new Promise(resolve => document.addEventListener('portfolio-projects-ready', resolve, { once: true })),
+          new Promise(resolve => document.addEventListener('portfolio-page-ready', resolve, { once: true })),
           new Promise(resolve => window.addEventListener('load', resolve, { once: true }))
             .then(() => document.fonts.ready),
         ]).then(dismiss);

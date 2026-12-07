@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { createServer, defineConfig, type Plugin } from "vite";
 
+import { sections } from "./src/pages";
 import { StartupLoader } from "./src/components/StartupLoader";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -38,11 +39,17 @@ function startupShell(): Plugin {
 }
 
 // Render the same component tree that the browser hydrates.
-function prerenderHome(): Plugin {
+function prerenderPages(): Plugin {
   return {
-    name: "prerender-home",
+    name: "prerender-pages",
     apply: "build",
-    async transformIndexHtml(html) {
+    enforce: "post",
+    async generateBundle(_, bundle) {
+      const entry = bundle["index.html"];
+      if (entry?.type !== "asset" || typeof entry.source !== "string") {
+        this.error("Portfolio HTML template is missing");
+      }
+      const template = entry.source;
       const server = await createServer({
         configFile: false,
         root: __dirname,
@@ -53,8 +60,16 @@ function prerenderHome(): Plugin {
       });
       try {
         const { default: App } = await server.ssrLoadModule("/src/App.tsx");
-        const markup = renderToString(createElement(App));
-        return html.replace('<div id="root"></div>', () => '<div id="root">' + markup + '</div>');
+        const render = (page: string, html: string) => html.replace('<div id="root"></div>',
+          () => '<div id="root">' + renderToString(createElement(App, { page })) + '</div>');
+        entry.source = render("home", template);
+        for (const { id, label, description } of sections) {
+          const html = template
+            .replace(/<title>.*?<\/title>/, `<title>${label} — Divyansh Verma</title>`)
+            .replace(/(<meta name="description" content=")[^"]*/, `$1${description}`)
+            .replace('href="https://www.divyanshverma.in/"', `href="https://www.divyanshverma.in/${id}"`);
+          this.emitFile({ type: "asset", fileName: `${id}/index.html`, source: render(id, html) });
+        }
       } finally {
         await server.close();
       }
@@ -63,7 +78,7 @@ function prerenderHome(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderHome(), startupShell()],
+  plugins: [react(), tailwindcss(), startupShell(), prerenderPages()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
