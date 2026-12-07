@@ -32,10 +32,10 @@
   border: 0;
   outline: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #0d1a27, #0c0c0c 55%);
+  background: radial-gradient(ellipse at center, #101010, #000 55%);
 }
 #portfolio-startup[open] { display: grid; place-items: center; }
-#portfolio-startup::backdrop { background: #0c0c0c; }
+#portfolio-startup::backdrop { background: #000; }
 
 .glass-button.startup-skip {
   position: absolute;
@@ -47,7 +47,7 @@
   scale: 3;
   height: 50px;
   width: 40px;
-  filter: drop-shadow(0 0 2px rgb(97 204 255 / 32%));
+  filter: drop-shadow(0 0 2px rgb(255 255 255 / 20%));
 }
 .startup-layer {
   position: relative;
@@ -68,18 +68,18 @@
   top: 14px;
 }
 .startup-left {
-  background: #286cb5;
+  background: #707070;
   transform: skew(0deg, -25deg);
   left: 10px;
 }
 .startup-right {
-  background: #378ee0;
+  background: #ababab;
   transform: skew(0deg, 25deg);
   left: -9px;
 }
 .startup-top {
   position: absolute;
-  background: #88def3;
+  background: #eee;
   width: 20px;
   height: 20px;
   rotate: 45deg;

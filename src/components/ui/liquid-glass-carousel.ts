@@ -19,7 +19,7 @@ const LENS = {
   rotation: 65,
   spin: 0,
   zoom: 0,
-  dispersion: 5,
+  dispersion: 0,
   blur: 0,
   glow: 4.2,
   whiteGlow: 0.24,
@@ -36,13 +36,13 @@ const LENS = {
   rimInward: 0,
   rimFreq1: 2,
   rimFreq2: 1,
-  blueColor: "#009dff",
+  blueColor: "#bababa",
   rimLine: 0.17,
   rimLinePos: 0.488,
   rimLineWidth: 0.003,
   vignette: 0,
   vignetteSize: 0.3,
-  samples: 8,
+  samples: 2,
 };
 
 const FOCUS = {

@@ -40,14 +40,10 @@ function animateName(canvas: HTMLCanvasElement) {
     }
   }
 
-  const gradient = context.createLinearGradient(0, 0, width, 0);
-  gradient.addColorStop(0, '#69d8ff');
-  gradient.addColorStop(0.55, '#c8faff');
-  gradient.addColorStop(1, '#76baff');
   context.scale(2, 2);
   function paint() {
     context!.clearRect(0, 0, width, height);
-    context!.fillStyle = gradient;
+    context!.fillStyle = '#fff';
     context!.beginPath();
     for (const { x, y } of particles) {
       context!.moveTo(x + 1.24, y);

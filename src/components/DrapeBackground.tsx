@@ -427,8 +427,8 @@ export default function DrapeBackground({
     let carry = 0;
     let quiet = 0;
     let visible = true;
-    gl.uniform3f(renderer.uLit, 0.50, 0.57, 0.63);
-    gl.uniform3f(renderer.uShade, 0.025, 0.035, 0.05);
+    gl.uniform3f(renderer.uLit, 0.18, 0.18, 0.18);
+    gl.uniform3f(renderer.uShade, 0, 0, 0);
 
     const draw = () => {
       if (!cloth) {
