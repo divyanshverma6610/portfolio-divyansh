@@ -57,23 +57,21 @@ function Header({ page }: { page: Page }) {
 
 function Hero() {
   return (
-    <DrapeBackground wind={0.85}>
-      <main id="about" className="landing">
-        <div className="landing-intro">
-          <p className="landing-greeting">Hi, I’m</p>
-          <h1><ParticleName /></h1>
-          <p className="landing-bio">I’m a developer studying at GLA University, Mathura. I build web apps, experiment with AI, and turn ideas into real products.</p>
-          <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
+    <main id="about" className="landing">
+      <div className="landing-intro">
+        <p className="landing-greeting">Hi, I’m</p>
+        <h1><ParticleName /></h1>
+        <p className="landing-bio">I’m a developer studying at GLA University, Mathura. I build web apps, experiment with AI, and turn ideas into real products.</p>
+        <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+      <div className="landing-bottom">
+        <p className="landing-status"><span>Mathura, Uttar Pradesh</span><span>Open to opportunities</span></p>
+        <div className="landing-socials">
+          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
+          <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
         </div>
-        <div className="landing-bottom">
-          <p className="landing-status"><span>Mathura, Uttar Pradesh</span><span>Open to opportunities</span></p>
-          <div className="landing-socials">
-            <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
-            <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
-          </div>
-        </div>
-      </main>
-    </DrapeBackground>
+      </div>
+    </main>
   );
 }
 
@@ -116,7 +114,7 @@ function Education() {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-white/40 uppercase tracking-wider font-medium">
+                <span className="text-xs text-white/60 uppercase tracking-wider font-medium">
                   {edu.type}
                 </span>
               </div>
@@ -215,7 +213,7 @@ function Contact() {
 function Footer() {
   return (
     <footer className="relative z-10 border-t border-white/10 py-8">
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-white/30">
+      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-white/65">
         <div className="flex items-center gap-2">
           <span className="name-signature">Divyansh Verma</span>
         </div>
@@ -234,7 +232,7 @@ export default function App({ page }: { page: Page }) {
   }, [page]);
 
   return (
-    <div className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page')}>
+    <DrapeBackground className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page')}>
       <Header page={page} />
       {page === 'home' ? <Hero /> : <>
         <main>
@@ -244,6 +242,6 @@ export default function App({ page }: { page: Page }) {
         </main>
         <Footer />
       </>}
-    </div>
+    </DrapeBackground>
   );
 }

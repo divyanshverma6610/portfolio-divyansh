@@ -100,7 +100,6 @@ html, body {
   overflow: hidden;
   border-radius: 1.4rem;
   background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(22,22,22,.38) 52%, rgba(255,255,255,.025));
-  backdrop-filter: blur(12px);
   color: #fafafa;
   visibility: hidden;
 }
@@ -252,22 +251,18 @@ html, body {
 .site-header nav a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
 .site-header a:focus-visible { outline: 2px solid white; outline-offset: 3px; border-radius: 3px; }
 
-.drape-scene {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
+.drape-surface {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: #000 url("/drape-still.webp") center / cover no-repeat;
 }
-.drape-canvas, .drape-scene::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-.drape-canvas { pointer-events: none; opacity: 0; }
-.drape-scene::after {
-  content: '';
-  pointer-events: none;
-  background: linear-gradient(90deg, rgb(0 0 0 / 73%), rgb(0 0 0 / 45%) 43%, transparent 80%),
-              linear-gradient(0deg, rgb(0 0 0 / 65%), transparent 27%, transparent 79%, rgb(0 0 0 / 55%));
+@media (orientation: portrait) {
+  .drape-surface { background-image: url("/drape-portrait.webp"); }
 }
-.drape-scene[data-grabbing] { cursor: grabbing; }
+.drape-canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.portfolio-shell[data-grabbing] { cursor: grabbing; }
 .landing {
   position: relative;
   z-index: 1;

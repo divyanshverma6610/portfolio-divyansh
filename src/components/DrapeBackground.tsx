@@ -11,6 +11,7 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 export interface DrapeBackgroundProps {
+  className?: string;
   children: ReactNode;
   /** Strength of the breeze. 0 lets the curtain hang still. */
   wind?: number;
@@ -26,8 +27,10 @@ const STEP = 1 / 60;
 const GRAVITY = 980;
 const DAMPING = 0.986;
 const ITERATIONS = 4;
-// Roughly this many columns across the surface, never finer than MIN_CELL.
-const COLUMNS = 46;
+// Keep the sample’s pleat spacing on wide pages without an unbounded mesh.
+const MIN_COLUMNS = 46;
+const MAX_COLUMNS = 76;
+const TARGET_SPACING = 23;
 const MIN_CELL = 16;
 // The top edge is gathered onto a rod: pins sit closer than the cloth
 // between them, and the slack falls into folds.
@@ -91,7 +94,8 @@ function createLinks(cols: number, rows: number, rest: number) {
 }
 
 function createCloth(width: number, height: number, pleat: number): Cloth {
-  const rest = Math.max(MIN_CELL, (width * 1.16) / COLUMNS / GATHER);
+  const targetColumns = Math.min(MAX_COLUMNS, Math.max(MIN_COLUMNS, (width * 1.16) / TARGET_SPACING));
+  const rest = Math.max(MIN_CELL, (width * 1.16) / targetColumns / GATHER);
   const spacing = rest * GATHER;
   const cols = Math.ceil((width * 1.16) / spacing) + 1;
   const rows = Math.ceil((height * 1.12) / rest) + 1;
@@ -387,6 +391,7 @@ function subscribeToMotion(change: () => void) {
 const reducedMotion = () => window.matchMedia(motionQuery).matches;
 
 export default function DrapeBackground({
+  className,
   children,
   wind = 1,
   pleat = 34,
@@ -395,7 +400,6 @@ export default function DrapeBackground({
   const useStill = useSyncExternalStore(subscribeToMotion, reducedMotion, () => true);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
 
   useEffect(() => {
     if (useStill) return;
@@ -427,7 +431,7 @@ export default function DrapeBackground({
     let carry = 0;
     let quiet = 0;
     let visible = true;
-    gl.uniform3f(renderer.uLit, 0.18, 0.18, 0.18);
+    gl.uniform3f(renderer.uLit, 0.28, 0.28, 0.28);
     gl.uniform3f(renderer.uShade, 0, 0, 0);
 
     const draw = () => {
@@ -443,15 +447,19 @@ export default function DrapeBackground({
 
     const build = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (width === rect.width && height === rect.height) return;
+      // Render at the display density, with a pixel budget for large monitors.
+      const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(8_294_400 / (rect.width * rect.height)));
+      const pixelWidth = Math.round(rect.width * dpr);
+      const pixelHeight = Math.round(rect.height * dpr);
+      if (width === rect.width && height === rect.height &&
+          canvas.width === pixelWidth && canvas.height === pixelHeight) return;
       width = rect.width;
       height = rect.height;
       if (width < 2 || height < 2) {
         return;
       }
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(renderer.uSize, width, height);
       gl.uniform1f(renderer.uFocal, FOCAL);
@@ -562,6 +570,7 @@ export default function DrapeBackground({
     };
 
     const onMove = (event: PointerEvent) => {
+      if (!forces.grab && (event.target as Element).closest(".project-stage")) return;
       const p = local(event);
       const hand = forces.hand;
       if (forces.grab) {
@@ -583,7 +592,7 @@ export default function DrapeBackground({
     };
     const onDown = (event: PointerEvent) => {
       // Clicks on the content (links, buttons) are not meant for the cloth.
-      if ((event.target as HTMLElement).closest("a, button, input, textarea, h1, p")) {
+      if ((event.target as HTMLElement).closest("a, button, input, textarea, h1, h2, h3, p, nav, .project-stage, .portrait-comparison")) {
         return;
       }
       const p = local(event);
@@ -627,8 +636,10 @@ export default function DrapeBackground({
   }, [wind, pleat, interactive, useStill]);
 
   return (
-    <div className="drape-scene" ref={rootRef}>
-      <canvas className="drape-canvas" ref={canvasRef} aria-hidden="true" />
+    <div className={className} ref={rootRef}>
+      <div className="drape-surface" aria-hidden="true">
+        <canvas className="drape-canvas" ref={canvasRef} />
+      </div>
       {children}
     </div>
   );
