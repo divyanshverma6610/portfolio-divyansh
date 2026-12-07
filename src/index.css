@@ -224,18 +224,12 @@ html, body {
   border-bottom: 1px solid rgb(255 255 255 / 20%);
 }
 .home-page .site-header { position: absolute; inset: 0 0 auto; }
-.brand-mark {
-  font: 400 clamp(1.5rem, 2vw, 2rem)/1 Anton, Impact, sans-serif;
-  letter-spacing: -.035em;
-  padding-block: .65rem;
-}
-.brand-mark span { color: #fff; }
-.site-header nav { display: flex; align-items: center; gap: clamp(.85rem, 3vw, 2.75rem); }
+.site-header nav { display: flex; width: 100%; align-items: center; justify-content: center; gap: clamp(1.5rem, 4vw, 3rem); }
 .site-header nav a {
   position: relative;
   padding-block: .85rem;
   color: #e6e6e6;
-  font-size: clamp(.8rem, 1.15vw, .95rem);
+  font-size: clamp(.9rem, 1.15vw, 1rem);
   font-weight: 500;
 }
 .site-header nav a::after {
@@ -291,10 +285,106 @@ html, body {
 .section-page > main { flex: 1; }
 .section-page main > section { border-top: 0; }
 @media (max-width: 600px) {
-  .landing .particle-name { width: calc(100vw - 2 * var(--page-gutter)); font-size: 15vw; }
+  .landing .particle-name { width: calc(100vw - 2 * var(--page-gutter)); font-size: 13.4vw; }
   .landing-bio { max-width: 26rem; }
   .landing-bottom { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header nav a::after { transition: none; }
+}
+
+/* Each background stays behind its own page and accepts input through its wrapper. */
+.topo-surface, .ink-surface {
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.topo-surface { position: fixed; background: #080808 url("/topo-still.webp") center / cover no-repeat; }
+.topo-surface canvas { display: block; width: 100%; height: 100%; color: #c8c8c8; background: #080808; opacity: 0; }
+.ink-surface { position: absolute; opacity: 0; }
+.contact-page[data-ink-ready] .ink-surface { opacity: 1; }
+.contact-page[data-ink-ready] [data-ink-title] { color: transparent; }
+.contact-page > main { display: grid; align-items: center; }
+.contact-layout {
+  width: min(100%, 75rem);
+  margin-inline: auto;
+  padding: clamp(2.25rem, 7vh, 6.5rem) var(--page-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  align-items: center;
+  gap: clamp(2.25rem, 6vw, 7rem);
+}
+.contact-intro h1 {
+  width: fit-content;
+  max-width: 100%;
+  font: 600 clamp(3rem, 7.4vw, 6.4rem)/1.06 'Inter', system-ui, sans-serif;
+  letter-spacing: -.065em;
+  white-space: nowrap;
+}
+.contact-intro p { max-width: 32ch; margin-top: 1.25rem; color: #c9c9c9; font-size: clamp(1rem, 1.6vw, 1.15rem); line-height: 1.65; }
+.receipt-printer {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 22rem;
+  padding-bottom: calc(64px + 4.5rem);
+  overflow: hidden;
+  border: 1px solid #343434;
+  border-radius: 1.35rem;
+  background: linear-gradient(130deg, #191919, #0f0f0f 62%, #151515);
+  box-shadow: inset 0 1px 0 #ffffff10, 0 1rem 4rem #0007;
+}
+.printer-housing {
+  position: absolute; inset: 0 0 auto;
+  height: 64px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem;
+  padding: .9rem 1.2rem;
+  background: linear-gradient(#333, #212121 75%, #282828);
+  border-bottom: 1px solid #525252;
+  font-size: .82rem; font-weight: 600; color: #fafafa;
+}
+.printer-status { color: #cecece; font-size: .74rem; font-weight: 400; }
+.printer-slot {
+  position: absolute; bottom: 0; inset-inline: 6%; height: 7px;
+  border-radius: .35rem .35rem 0 0;
+  background: #070707; box-shadow: inset 0 2px 3px #000, 0 -1px 0 #444;
+}
+.receipt-feed { position: relative; }
+.receipt-paper {
+  position: relative;
+  width: 84%; margin-inline: auto;
+  background: #faf9f6; color: #191919;
+  transform-origin: 0 0;
+}
+.receipt-printer[data-enhanced] .receipt-paper { touch-action: none; }
+.receipt-printer[data-phase="hanging"] .receipt-paper { cursor: grab; }
+.receipt-printer[data-phase="held"] .receipt-paper { cursor: grabbing; }
+.receipt-content {
+  padding: 1.65rem clamp(.75rem, 2vw, 1.4rem) 1.2rem;
+  font: .77rem/1.45 ui-monospace, 'Courier New', monospace;
+}
+.receipt-content::before {
+  content: ''; position: absolute; inset: 4px .4rem auto;
+  border-top: 1px dotted #aaa;
+}
+.receipt-content h2 { text-align: center; font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 ui-monospace, monospace; text-transform: uppercase; letter-spacing: -.035em; }
+.receipt-role, .receipt-domain { text-align: center; color: #494949; }
+.receipt-role { margin-top: .3rem; }
+.receipt-details, .receipt-links { border-top: 1px dashed #929292; margin-top: .9rem; padding-top: .65rem; }
+.receipt-content dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-block: .23rem; }
+.receipt-content dt { color: #535353; }
+.receipt-content dd { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.receipt-content a { text-decoration: underline; text-underline-offset: .16em; padding-block: .28rem; cursor: pointer; }
+.receipt-content a:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.receipt-barcode { display: flex; justify-content: center; gap: 1px; height: 1.9rem; margin: 1.15rem auto .4rem; }
+.receipt-barcode span:nth-child(odd) { background: #202020; }
+.receipt-domain { font-size: .71rem; letter-spacing: .055em; }
+.printer-controls { position: absolute; inset: auto 0 .9rem; min-height: 2.75rem; display: grid; place-items: center; }
+@media (max-width: 47rem) {
+  .contact-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.8rem; }
+  .contact-intro { text-align: center; }
+  .contact-intro h1 { margin-inline: auto; font-size: clamp(2.7rem, 10vw, 4.6rem); }
+  .contact-intro p { margin: .8rem auto 0; }
 }

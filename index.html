@@ -15,7 +15,10 @@
         // Preserve bookmarks from the original one-page portfolio.
         function openBookmarkedSection() {
           const section = location.hash.slice(1);
-          if (location.pathname === '/' && ['projects', 'education', 'contact'].includes(section)) {
+          if (location.pathname === '/' && section === 'education') {
+            history.replaceState(null, '', '/' + location.search);
+          }
+          if (location.pathname === '/' && ['projects', 'contact'].includes(section)) {
             location.replace('/' + section + location.search);
             return true;
           }

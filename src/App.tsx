@@ -5,7 +5,10 @@ import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
 import { ArrowRight } from 'lucide-react';
 import DrapeBackground from './components/DrapeBackground';
-import { sections, type Page } from './pages';
+import TopoBackground from './components/TopoBackground';
+import InkBackground from './components/InkBackground';
+import ReceiptPrinter from './components/ReceiptPrinter';
+import { sections, socialProfiles, type Page } from './pages';
 
 /* ─── Reusable Section Eyebrow ─── */
 
@@ -45,8 +48,8 @@ function AnimatedSection({
 function Header({ page }: { page: Page }) {
   return (
     <header className="site-header">
-      <a className="brand-mark" href="/" aria-label="Divyansh Verma home" aria-current={page === 'home' ? 'page' : undefined}>DV<span>.</span></a>
       <nav aria-label="Main navigation">
+        <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
         {sections.map(({ id, label }) => (
           <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{label}</a>
         ))}
@@ -67,64 +70,10 @@ function Hero() {
       <div className="landing-bottom">
         <p className="landing-status"><span>Mathura, Uttar Pradesh</span><span>Open to opportunities</span></p>
         <div className="landing-socials">
-          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">LinkedIn</ActionLink>
-          <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
+          {socialProfiles.map(({ label, href }) => <ActionLink key={label} href={href}>{label}</ActionLink>)}
         </div>
       </div>
     </main>
-  );
-}
-
-/* ─── Education ─── */
-
-const EDUCATION = [
-  {
-    name: 'GLA University',
-    type: 'University',
-    detail: 'Currently studying · Mathura, UP',
-    link: 'https://www.gla.ac.in/',
-  },
-  {
-    name: 'Kasyap Vidyapeeth',
-    type: 'School',
-    detail: 'School',
-    link: 'https://www.kasyapvidyapeeth.com/',
-  },
-];
-
-function Education() {
-  return (
-    <AnimatedSection
-      id="education"
-      className="relative z-10 max-w-6xl mx-auto px-6 py-20 md:py-28 border-t border-white/10"
-    >
-      <SectionEyebrow label="Education" />
-      <h1 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
-        College & School
-      </h1>
-
-      <div className="mt-10 grid md:grid-cols-2 gap-5">
-        {EDUCATION.map((edu) => (
-          <a
-            key={edu.name}
-            href={edu.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="liquid-glass rounded-2xl p-6 group block hover:bg-white/[0.03] transition-colors"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-white/60 uppercase tracking-wider font-medium">
-                  {edu.type}
-                </span>
-              </div>
-            </div>
-            <h3 className="text-xl font-semibold group-hover:text-white transition-colors">{edu.name}</h3>
-            <p className="text-sm text-white/50 mt-1">{edu.detail}</p>
-          </a>
-        ))}
-      </div>
-    </AnimatedSection>
   );
 }
 
@@ -177,34 +126,13 @@ function Projects() {
 
 function Contact() {
   return (
-    <AnimatedSection id="contact" className="relative z-10 max-w-6xl mx-auto px-6 py-20 md:py-32">
-      <div className="liquid-glass relative overflow-hidden rounded-3xl px-8 py-16 md:py-24 text-center">
-        {/* Radial glow */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-30"
-          style={{
-            background:
-              'radial-gradient(600px circle at 50% 0%, rgba(255,255,255,0.15), transparent 70%)',
-          }}
-        />
-
-        <h1 className="relative text-4xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
-          Let's build
-          <br />
-          something.
-        </h1>
-
-        <p className="relative mt-6 text-white/60 max-w-md mx-auto text-sm leading-[1.6]">
-          I'm always open to new projects, collaborations, and conversations.
-          Connect with me on LinkedIn or explore my code on GitHub.
-        </p>
-
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          <ActionLink href="https://www.linkedin.com/in/divyanshverma6610/">Connect on LinkedIn</ActionLink>
-          <ActionLink href="https://github.com/divyanshverma6610">GitHub</ActionLink>
-        </div>
+    <section id="contact" className="contact-layout">
+      <div className="contact-intro">
+        <h1 data-ink-title>Get in touch</h1>
+        <p>I’m open to projects and collaborations. Reach me on LinkedIn or explore my work on GitHub.</p>
       </div>
-    </AnimatedSection>
+      <ReceiptPrinter />
+    </section>
   );
 }
 
@@ -231,17 +159,20 @@ export default function App({ page }: { page: Page }) {
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
+  if (page === 'home') {
+    return (
+      <DrapeBackground className="portfolio-shell home-page">
+        <Header page={page} />
+        <Hero />
+      </DrapeBackground>
+    );
+  }
+  const Background = page === 'projects' ? TopoBackground : InkBackground;
   return (
-    <DrapeBackground className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page')}>
+    <Background className={`portfolio-shell section-page ${page}-page`}>
       <Header page={page} />
-      {page === 'home' ? <Hero /> : <>
-        <main>
-          {page === 'projects' && <Projects />}
-          {page === 'education' && <Education />}
-          {page === 'contact' && <Contact />}
-        </main>
-        <Footer />
-      </>}
-    </DrapeBackground>
+      <main>{page === 'projects' ? <Projects /> : <Contact />}</main>
+      <Footer />
+    </Background>
   );
 }

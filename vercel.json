@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/education", "destination": "/", "permanent": true },
+    { "source": "/education/index.html", "destination": "/", "permanent": true }
+  ]
+}
