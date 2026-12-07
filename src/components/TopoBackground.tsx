@@ -494,7 +494,7 @@ export default function TopoBackground({
     const measureContent = () => {
       const origin = canvas.getBoundingClientRect();
       slots.avoid = [];
-      for (const child of root.querySelectorAll(".site-header, h1, .project-stage, article:not([hidden])")) {
+      for (const child of root.querySelectorAll(".site-header, .landing-intro, .landing-bottom, #projects h1, .project-stage, article:not([hidden])")) {
         const r = child.getBoundingClientRect();
         slots.avoid.push({
           x0: r.left - origin.left - 16,

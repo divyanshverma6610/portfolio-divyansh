@@ -246,18 +246,6 @@ html, body {
 .site-header nav a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
 .site-header a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 
-.drape-surface {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: #000 url("/drape-still.webp") center / cover no-repeat;
-}
-@media (orientation: portrait) {
-  .drape-surface { background-image: url("/drape-portrait.webp"); }
-}
-.drape-canvas { display: block; width: 100%; height: 100%; opacity: 0; }
-.portfolio-shell[data-grabbing] { cursor: grabbing; }
 .landing {
   position: relative;
   z-index: 1;
@@ -403,7 +391,7 @@ html, body {
 }
 
 /* The motion canvases and their stills contain only grayscale ink. */
-:root:not(.dark) :is(.drape-surface, .topo-surface, .ink-surface, .particle-name canvas) { filter: invert(1); }
+:root:not(.dark) :is(.topo-surface, .ink-surface, .particle-name canvas) { filter: invert(1); }
 :root:not(.dark) .liquid-glass { background-color: rgb(255 255 255 / 65%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 13%); }
 :root:not(.dark) .project-stage { color: var(--page-ink); background: linear-gradient(145deg, #ffffffb8, #dddddd73 52%, #ffffffa8); }
 :root:not(.dark) .project-count { color: #262626; }

@@ -4,7 +4,6 @@ import { ProjectShowcase } from './components/ProjectShowcase';
 import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
 import { ArrowRight } from 'lucide-react';
-import DrapeBackground from './components/DrapeBackground';
 import TopoBackground from './components/TopoBackground';
 import InkBackground from './components/InkBackground';
 import ReceiptPrinter from './components/ReceiptPrinter';
@@ -163,10 +162,10 @@ export default function App({ page }: { page: Page }) {
 
   if (page === 'home') {
     return (
-      <DrapeBackground className="portfolio-shell home-page">
+      <TopoBackground className="portfolio-shell home-page">
         <Header page={page} />
         <Hero />
-      </DrapeBackground>
+      </TopoBackground>
     );
   }
   const Background = page === 'projects' ? TopoBackground : InkBackground;
