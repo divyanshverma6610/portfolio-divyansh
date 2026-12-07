@@ -8,12 +8,13 @@ import DrapeBackground from './components/DrapeBackground';
 import TopoBackground from './components/TopoBackground';
 import InkBackground from './components/InkBackground';
 import ReceiptPrinter from './components/ReceiptPrinter';
+import SwitchButton from './components/SwitchButton';
 import { sections, socialProfiles, type Page } from './pages';
 
 /* ─── Reusable Section Eyebrow ─── */
 
 function SectionEyebrow({ label }: { label: string }) {
-  return <p className="text-sm text-white/60 font-medium">{label}</p>;
+  return <p className="text-sm text-black/70 dark:text-white/60 font-medium">{label}</p>;
 }
 
 /* ─── Animated Section Wrapper ─── */
@@ -54,6 +55,7 @@ function Header({ page }: { page: Page }) {
           <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
+      <SwitchButton />
     </header>
   );
 }
@@ -111,7 +113,7 @@ function Projects() {
   return (
     <AnimatedSection
       id="projects"
-      className="relative z-10 mx-auto w-full max-w-[96rem] px-3 py-14 sm:px-6 lg:px-10 lg:py-20 border-t border-white/10"
+      className="relative z-10 mx-auto w-full max-w-[96rem] px-3 py-14 sm:px-6 lg:px-10 lg:py-20 border-t border-black/15 dark:border-white/10"
     >
       <SectionEyebrow label="Projects" />
       <h1 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
@@ -140,8 +142,8 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/10 py-8">
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-white/65">
+    <footer className="relative z-10 border-t border-black/15 dark:border-white/10 py-8">
+      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-black/70 dark:text-white/65">
         <div className="flex items-center gap-2">
           <span className="name-signature">Divyansh Verma</span>
         </div>

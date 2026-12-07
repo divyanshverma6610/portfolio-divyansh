@@ -1,11 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Explore Divyansh Verma’s web development portfolio, including Infinite Tile Gallery, OpenTodoBoard, and Portraitify, a profile photo editor. Divyansh studies at GLA University in Mathura." />
     <link rel="canonical" href="https://www.divyanshverma.in/" />
     <title>Divyansh Verma — Portfolio</title>
+    <script>
+      // Apply the saved palette before the loader or the page can paint.
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('portfolio-theme') !== 'light');
+      } catch { /* Dark is the default when storage is unavailable. */ }
+    </script>
     <!--startup-style-->
   </head>
   <body>
