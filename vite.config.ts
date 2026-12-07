@@ -7,7 +7,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { createServer, defineConfig, type Plugin } from "vite";
 
-import { sections } from "./src/pages";
+import { pageForPath, portfolioPages } from "./src/pages";
+import { PortfolioHead, sitemapXml } from "./src/PortfolioHead";
 import { StartupLoader } from "./src/components/StartupLoader";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -40,10 +41,27 @@ function startupShell(): Plugin {
 
 // Render the same component tree that the browser hydrates.
 function prerenderPages(): Plugin {
+  const withHead = (html: string, page: typeof portfolioPages[number]) => html.replace(
+    "<!--portfolio-head-->",
+    () => renderToStaticMarkup(createElement(PortfolioHead, { page })),
+  );
   return {
     name: "prerender-pages",
-    apply: "build",
     enforce: "post",
+    transformIndexHtml(html, context) {
+      if (context.server) {
+        const path = new URL(context.originalUrl ?? context.path, "http://localhost").pathname;
+        const id = pageForPath(path);
+        const page = portfolioPages.find(candidate => candidate.id === id)!;
+        return withHead(html, page);
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use("/sitemap.xml", (_request, response) => {
+        response.setHeader("Content-Type", "application/xml; charset=utf-8");
+        response.end(sitemapXml());
+      });
+    },
     async generateBundle(_, bundle) {
       const entry = bundle["index.html"];
       if (entry?.type !== "asset" || typeof entry.source !== "string") {
@@ -60,16 +78,13 @@ function prerenderPages(): Plugin {
       });
       try {
         const { default: App } = await server.ssrLoadModule("/src/App.tsx");
-        const render = (page: string, html: string) => html.replace('<div id="root"></div>',
-          () => '<div id="root">' + renderToString(createElement(App, { page })) + '</div>');
-        entry.source = render("home", template);
-        for (const { id, label, description } of sections) {
-          const html = template
-            .replace(/<title>.*?<\/title>/, `<title>${label} — Divyansh Verma</title>`)
-            .replace(/(<meta name="description" content=")[^"]*/, `$1${description}`)
-            .replace('href="https://www.divyanshverma.in/"', `href="https://www.divyanshverma.in/${id}"`);
-          this.emitFile({ type: "asset", fileName: `${id}/index.html`, source: render(id, html) });
+        for (const page of portfolioPages) {
+          const html = withHead(template, page).replace('<div id="root"></div>', () =>
+            '<div id="root">' + renderToString(createElement(App, { page: page.id })) + '</div>');
+          if (page.id === "home") entry.source = html;
+          else this.emitFile({ type: "asset", fileName: `${page.id}/index.html`, source: html });
         }
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
       } finally {
         await server.close();
       }

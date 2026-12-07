@@ -1,6 +1,9 @@
 {
+  "trailingSlash": false,
   "redirects": [
-    { "source": "/education", "destination": "/", "permanent": true },
-    { "source": "/education/index.html", "destination": "/", "permanent": true }
+    {"source": "/education", "destination": "/", "permanent": true},
+    {"source": "/education/index.html", "destination": "/", "permanent": true},
+    {"source": "/index.html", "destination": "/", "permanent": true},
+    {"source": "/:section(projects|contact)/index.html", "destination": "/:section", "permanent": true}
   ]
 }

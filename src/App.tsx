@@ -9,6 +9,7 @@ import InkBackground from './components/InkBackground';
 import ReceiptPrinter from './components/ReceiptPrinter';
 import SwitchButton from './components/SwitchButton';
 import { sections, socialProfiles, type Page } from './pages';
+import { PROJECTS } from './projects';
 
 /* ─── Reusable Section Eyebrow ─── */
 
@@ -65,7 +66,7 @@ function Hero() {
       <div className="landing-intro">
         <p className="landing-greeting">Hi, I’m</p>
         <h1><ParticleName /></h1>
-        <p className="landing-bio">I’m a developer studying at GLA University, Mathura. I build web apps, experiment with AI, and turn ideas into real products.</p>
+        <p className="landing-bio">I’m a web developer studying at GLA University in Mathura. I experiment with AI and build web apps like Infinite Tile Gallery and Portraitify.</p>
         <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
       <div className="landing-bottom">
@@ -79,34 +80,6 @@ function Hero() {
 }
 
 /* ─── Projects ─── */
-
-const PROJECTS = [
-  {
-    title: 'Infinite Tile Gallery',
-    src: '/projects/infinite-tile-gallery.webp',
-    aspect: 0.8,
-    description: 'Draw a 32 × 32 pixel tile and add it to a shared canvas. Each new tile spirals outward, and visitors can pan and zoom to explore the artwork.',
-    link: 'https://infinite-tile-gallery.vercel.app/',
-    action: 'Explore the gallery',
-  },
-  {
-    title: 'OpenTodoBoard',
-    src: '/projects/opentodoboard.webp',
-    aspect: 0.8,
-    description: 'A collaborative task board that helps teams and individuals organize work visually and share it with others. Built with Claude.',
-    link: 'https://opentodoboard.vercel.app/',
-    action: 'Open the board',
-  },
-  {
-    title: 'Portraitify',
-    src: '/projects/portraitify.webp',
-    original: '/projects/portraitify-original.webp',
-    aspect: 899 / 1007,
-    description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
-    link: 'https://profile-editor-101.vercel.app/',
-    action: 'Open the profile editor',
-  },
-];
 
 function Projects() {
   return (

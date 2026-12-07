@@ -169,7 +169,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
             </div>}
             {!ready && !project.original && <img className="mb-4 w-full aspect-[4/5] object-contain bg-black/5 dark:bg-white/5 rounded-lg"
               src={project.src} alt="" loading="eager" />}
-            <h3 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h3>
+            <h2 className={ready ? 'sr-only' : 'text-xl font-semibold'}>{project.title}</h2>
             <p className="text-base leading-relaxed text-black/75 dark:text-white/75">{project.description}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <ActionLink href={project.link}>{project.action}</ActionLink>
