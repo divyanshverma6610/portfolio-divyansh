@@ -5,8 +5,56 @@ import { TextRepel } from './ui/text-repel';
 import './DevChat.css';
 
 function DevAvatar({ src }: { src?: string }) {
+  const avatar = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const face = avatar.current;
+    if (!face || src) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let point: { x: number; y: number } | null = null;
+    let frame = 0;
+
+    function draw() {
+      frame = 0;
+      if (!face || !point) return;
+      const bounds = face.getBoundingClientRect();
+      const dx = point.x - (bounds.left + bounds.width / 2);
+      const dy = point.y - (bounds.top + bounds.height / 2);
+      const distance = Math.hypot(dx, dy);
+      const gain = 7 / (distance + 22);
+      face.style.setProperty('--gaze-x', dx * gain + 'px');
+      face.style.setProperty('--gaze-y', dy * gain + 'px');
+    }
+    function schedule() {
+      if (point && !frame) frame = requestAnimationFrame(draw);
+    }
+    function reset() {
+      point = null;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      face?.style.removeProperty('--gaze-x');
+      face?.style.removeProperty('--gaze-y');
+    }
+    function track(event: PointerEvent) {
+      if (event.pointerType === 'touch' || reduced.matches) return;
+      point = { x: event.clientX, y: event.clientY };
+      schedule();
+    }
+    function leave(event: PointerEvent) {
+      if (!event.relatedTarget) reset();
+    }
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal, passive: true, capture: true };
+    window.addEventListener('pointermove', track, options);
+    window.addEventListener('pointerout', leave, options);
+    window.addEventListener('blur', reset, { signal: listeners.signal });
+    window.addEventListener('resize', schedule, options);
+    reduced.addEventListener('change', reset, { signal: listeners.signal });
+    return () => { listeners.abort(); reset(); };
+  }, [src]);
+
   return (
-    <span className="dev-avatar" aria-hidden="true">
+    <span ref={avatar} className="dev-avatar" aria-hidden="true">
       {src ? <img src={src} alt="" /> : <span className="dev-eyes" />}
     </span>
   );

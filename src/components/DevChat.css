@@ -129,8 +129,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .dev-launcher[aria-expanded="false"] .dev-avatar { animation: dev-curious 8s ease-in-out infinite; }
-  .dev-avatar, .dev-eyes { transition: translate .22s ease-out; }
-  .dev-eyes { animation: dev-blink 6.8s infinite; }
+  .dev-avatar { transition: translate .22s ease-out; }
+  .dev-eyes {
+    translate: var(--gaze-x, 0px) var(--gaze-y, 0px);
+    transition: translate 80ms ease-out;
+    animation: dev-blink 6.8s infinite;
+  }
   .dev-launcher[aria-expanded="true"] .dev-avatar { animation: dev-hop .4s ease-out; }
 }
 @keyframes dev-blink {
@@ -154,7 +158,6 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .dev-launcher:hover .dev-avatar { translate: 0 -3px; }
-  .dev-launcher:hover .dev-eyes { translate: -2px -1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dev-letter { transform: none !important; }
