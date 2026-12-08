@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
 import './ContactRecord.css';
 
 const track = {
@@ -50,24 +49,20 @@ export default function ContactRecord() {
           setDuration(Number.isFinite(seconds) ? seconds : 0);
         }}
         onTimeUpdate={event => setPosition(event.currentTarget.currentTime)} />
-      <button type="button" className="record-switch" onClick={toggle} aria-label={action + ' ' + track.title}>
+      <button type="button" className="record-switch" onClick={toggle}>
         <span className="record-deck" aria-hidden="true">
           <span className="record-disc">
-            <img className="record-label" src={track.cover} alt="" width="544" height="544" />
-            <span className="record-pin" />
+            <img className="record-artwork" src={track.cover} alt="" width="544" height="544" />
+            <span className="record-hub" />
           </span>
           <span className="record-arm" />
         </span>
         <span className="record-details">
-          <strong>{track.title}</strong>
-          <span className="record-artists">{track.artists}</span>
-          <span className="record-action">
-            {active ? <Pause size={13} /> : <Play size={13} />}
-            {action}
-          </span>
+          <strong>Click the Record to {action}</strong>
+          <span className="record-credit">{track.title} · {track.artists}</span>
         </span>
       </button>
-      <div className="record-progress">
+      <div className="record-progress" data-ready={duration > 0}>
         <span aria-hidden="true">{clock(position)}</span>
         <input type="range" aria-label="Seek in Boom Shaka" disabled={!duration}
           min="0" max={duration || track.seconds} step="1" value={Math.floor(position)}
