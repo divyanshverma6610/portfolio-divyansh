@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { PROJECTS } from '../projects';
 import { PortraitComparison } from './PortraitComparison';
 import './CaseStudyFlipStack.css';
@@ -9,8 +9,8 @@ type Project = (typeof PROJECTS)[number];
 type Mode = 'pending' | 'stack' | 'list';
 const number = (index: number) => String(index + 1).padStart(2, '0');
 
-function CaseSheet({ project, index, total, page, stacked, active }: {
-  project: Project; index: number; total: number; page: MotionValue<number>; stacked: boolean; active: boolean;
+function CaseSheet({ project, index, total, page, stacked, active, reveal }: {
+  project: Project; index: number; total: number; page: MotionValue<number>; stacked: boolean; active: boolean; reveal: () => void;
 }) {
   // Each sheet rests on the deck briefly, then lifts and tips away from its lower edge.
   const lift = useTransform(page, value => Math.min(1, Math.max(0, (value - index - .15) / .72)));
@@ -19,7 +19,8 @@ function CaseSheet({ project, index, total, page, stacked, active }: {
   const rotateX = useTransform(lift, [0, 1], [0, 27]);
   const scale = useTransform(depth, [0, 2], [1, .956]);
   return (
-    <motion.article className="case-sheet" tabIndex={-1} inert={stacked && !active}
+    <motion.article className="case-sheet" data-behind={stacked && !active || undefined}
+      onFocusCapture={() => { if (stacked && !active) reveal(); }}
       aria-label={project.title} style={{ zIndex: total - index, y: stacked ? y : 0,
         rotateX: stacked ? rotateX : 0, scale: stacked ? scale : 1 }}>
       <div className="case-face">
@@ -89,17 +90,12 @@ export function CaseStudyFlipStack({ projects }: { projects: Project[] }) {
     return () => { mounted = false; };
   }, [mode]);
 
-  function show(index: number) {
+  // Tabbing to a demo in a lower sheet brings it to the front.
+  function reveal(index: number) {
     const host = runway.current;
-    if (!host) return;
-    if (mode === 'stack') {
-      const distance = host.offsetHeight - document.documentElement.clientHeight;
-      window.scrollTo({ top: window.scrollY + host.getBoundingClientRect().top + distance * index / last, behavior: 'smooth' });
-    } else {
-      const sheet = host.querySelectorAll<HTMLElement>('.case-sheet')[index];
-      sheet?.scrollIntoView({ block: 'center', behavior: 'instant' });
-      sheet?.focus({ preventScroll: true });
-    }
+    if (!host || !last) return;
+    const distance = host.offsetHeight - document.documentElement.clientHeight;
+    window.scrollTo({ top: window.scrollY + host.getBoundingClientRect().top + distance * index / last, behavior: 'instant' });
   }
 
   return (
@@ -112,16 +108,10 @@ export function CaseStudyFlipStack({ projects }: { projects: Project[] }) {
               <p>Projects</p>
               <h1>Things I’ve shipped.</h1>
             </div>
-            <nav className="case-index" aria-label="Choose a case study">
-              <span className="case-hint"><ArrowDown size={14} aria-hidden="true" />{mode === 'stack' ? 'Scroll to flip' : 'Jump to'}</span>
-              {projects.map((item, index) => <button key={item.title} type="button"
-                aria-label={'Show ' + item.title} aria-current={mode === 'stack' && active === index ? 'step' : undefined}
-                onClick={() => show(index)}>{number(index)}</button>)}
-            </nav>
           </header>
           <div className="case-stage">
             {projects.map((project, index) => <CaseSheet key={project.title} project={project}
-              index={index} total={projects.length} page={page} stacked={mode === 'stack'} active={active === index} />)}
+              index={index} total={projects.length} page={page} stacked={mode === 'stack'} active={active === index} reveal={() => reveal(index)} />)}
           </div>
         </div>
       </div>

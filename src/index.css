@@ -10,12 +10,11 @@
   font-display: swap;
 }
 
-.name-signature, .particle-name {
+.particle-name {
   font-family: Anton, Impact, sans-serif;
   font-weight: 400;
 }
 
-.name-signature { font-size: 1.125rem; }
 
 @theme {
   --color-brand: #fff;
@@ -163,8 +162,6 @@ html, body {
   min-height: 100svh;
   padding: clamp(6rem, 16vh, 10rem) var(--page-gutter) clamp(1.15rem, 3.5vh, 3rem);
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: clamp(2rem, 8vh, 6rem);
 }
 .landing-intro { align-self: center; width: fit-content; padding-block: 1rem; }
 .landing-greeting { font-size: clamp(1.1rem, 2vw, 1.6rem); color: var(--page-copy); }
@@ -177,24 +174,15 @@ html, body {
 }
 .landing-bio { max-width: 31rem; color: var(--page-copy); font-size: clamp(.98rem, 1.35vw, 1.15rem); line-height: 1.6; }
 .landing-projects { margin-top: clamp(1.25rem, 3vh, 2.25rem); }
-.landing-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--page-rule); padding-top: 1.15rem; }
-.landing-status, .landing-socials { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.landing-status { font-size: .8rem; color: var(--page-muted); }
-.landing-status span + span { border-left: 1px solid #666; padding-left: .75rem; }
 .section-page { display: flex; flex-direction: column; background: var(--page-bg); }
 .section-page > main { flex: 1; }
 .section-page main > section { border-top: 0; }
 @media (max-width: 600px) {
   .landing .particle-name { width: calc(100vw - 2 * var(--page-gutter)); font-size: 13.4vw; }
   .landing-bio { max-width: 26rem; }
-  .landing-bottom { align-items: flex-start; flex-direction: column; }
-}
-/* Leave space for Dev alongside the bottom links, or below them on small screens. */
-@media (min-width: 48rem) {
-  .landing-bottom, .section-page footer { padding-right: 11rem; }
 }
 @media (max-width: 47.999rem) {
-  .landing, .section-page footer { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  .landing { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header nav a::after { transition: none; }
