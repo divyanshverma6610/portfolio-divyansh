@@ -61,94 +61,6 @@ html, body {
   opacity: 0;
 }
 
-/* Liquid glass card treatment */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.01);
-  background-blend-mode: luminosity;
-  backdrop-filter: blur(4px);
-  border: none;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  position: relative;
-  overflow: hidden;
-}
-
-.liquid-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.15) 20%,
-    rgba(255, 255, 255, 0) 40%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0.15) 80%,
-    rgba(255, 255, 255, 0.45) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.project-stage {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: clamp(23rem, min(125vw, 78svh), 49rem);
-  overflow: hidden;
-  border-radius: 1.4rem;
-  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(22,22,22,.38) 52%, rgba(255,255,255,.025));
-  color: #fafafa;
-  visibility: hidden;
-}
-.project-stage::before { z-index: 1; }
-.project-track {
-  position: absolute;
-  inset: 3.4rem 0 4rem;
-  mask-image: linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
-}
-@media (orientation: landscape) and (max-height: 480px) {
-  .project-stage { height: 90svh; }
-}
-.project-stage.is-ready { position: relative; visibility: visible; }
-.project-stage-title, .project-controls {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.project-stage-title {
-  top: 1.05rem;
-  font-size: clamp(1rem, 2vw, 1.35rem);
-  font-weight: 600;
-  pointer-events: none;
-}
-.project-controls {
-  bottom: .65rem;
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  font-size: .875rem;
-  font-variant-numeric: tabular-nums;
-}
-.project-count {
-  color: #f5f5f5;
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .06em;
-}
-.project-count span { color: #aaa; font-weight: 400; }
-
-.comparison-stage {
-  position: absolute;
-  inset: 3.4rem .75rem 4rem;
-  display: grid;
-  place-items: center;
-  container-type: size;
-}
 .portrait-comparison {
   position: relative;
   width: 100%;
@@ -157,7 +69,6 @@ html, body {
   border-radius: .75rem;
   background: #171717;
 }
-.comparison-stage .portrait-comparison { width: min(100cqw, calc(100cqh * var(--portrait-aspect))); }
 .portrait-comparison img, .comparison-original, .comparison-print-label,
 .portrait-comparison input {
   position: absolute;
@@ -399,10 +310,6 @@ html, body {
 
 /* The motion canvases and their stills contain only grayscale ink. */
 :root:not(.dark) :is(.topo-surface, .ink-surface, .particle-name canvas) { filter: invert(1); }
-:root:not(.dark) .liquid-glass { background-color: rgb(255 255 255 / 65%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 13%); }
-:root:not(.dark) .project-stage { color: var(--page-ink); background: linear-gradient(145deg, #ffffffb8, #dddddd73 52%, #ffffffa8); }
-:root:not(.dark) .project-count { color: #262626; }
-:root:not(.dark) .project-count span { color: #535353; }
 :root:not(.dark) .receipt-printer { border-color: #c7c7c7; background: linear-gradient(135deg, #e8e8e8, #d9d9d9 70%, #e6e6e6); box-shadow: 0 .8rem 3rem #0001; }
 :root:not(.dark) .printer-housing { color: #181818; background: linear-gradient(#f4f4f4, #dedede 78%, #d4d4d4); border-color: #b5b5b5; }
 :root:not(.dark) .printer-status { color: #4a4a4a; }

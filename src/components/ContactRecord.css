@@ -90,19 +90,7 @@
 .record-details { display: grid; justify-items: center; gap: .45rem; }
 .record-details strong { font-size: clamp(1.05rem, 2vw, 1.25rem); font-weight: 650; letter-spacing: -.035em; }
 .record-credit { font-size: .875rem; color: var(--page-muted); }
-.record-progress {
-  width: 75%;
-  margin: .2rem auto 0;
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-  color: var(--page-muted);
-  font-size: .7rem;
-  font-variant-numeric: tabular-nums;
-}
-.record-progress[data-ready="false"] { visibility: hidden; }
-.record-progress input { flex: 1; width: 0; height: 2rem; accent-color: var(--page-ink); cursor: pointer; }
-.contact-record :is(button, input):focus-visible { outline: 2px solid var(--page-ink); outline-offset: 3px; }
+.record-switch:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 3px; }
 .record-error { display: block; font-size: .8rem; }
 
 @media (max-width: 47rem) {

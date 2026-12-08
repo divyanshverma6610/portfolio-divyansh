@@ -6,19 +6,11 @@ const track = {
   artists: 'KR$NA & Dhanda Nyoliwala',
   audio: '/music/boom-shaka.mp3',
   cover: '/music/boom-shaka-cover.jpg',
-  seconds: 219,
 };
-
-function clock(seconds: number) {
-  const whole = Math.floor(seconds);
-  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
-}
 
 export default function ContactRecord() {
   const audio = useRef<HTMLAudioElement>(null);
   const [state, setState] = useState<'paused' | 'loading' | 'playing' | 'error'>('paused');
-  const [duration, setDuration] = useState(0);
-  const [position, setPosition] = useState(0);
   const active = state === 'playing' || state === 'loading';
   const action = active ? 'Pause' : 'Play';
 
@@ -43,12 +35,7 @@ export default function ContactRecord() {
         onPlay={() => setState('loading')} onPlaying={() => setState('playing')}
         onWaiting={event => { if (!event.currentTarget.paused) setState('loading'); }}
         onPause={() => setState('paused')} onEnded={() => setState('paused')}
-        onError={() => setState('error')}
-        onDurationChange={event => {
-          const seconds = event.currentTarget.duration;
-          setDuration(Number.isFinite(seconds) ? seconds : 0);
-        }}
-        onTimeUpdate={event => setPosition(event.currentTarget.currentTime)} />
+        onError={() => setState('error')} />
       <button type="button" className="record-switch" onClick={toggle}>
         <span className="record-deck" aria-hidden="true">
           <span className="record-disc">
@@ -62,20 +49,6 @@ export default function ContactRecord() {
           <span className="record-credit">{track.title} · {track.artists}</span>
         </span>
       </button>
-      <div className="record-progress" data-ready={duration > 0}>
-        <span aria-hidden="true">{clock(position)}</span>
-        <input type="range" aria-label="Seek in Boom Shaka" disabled={!duration}
-          min="0" max={duration || track.seconds} step="1" value={Math.floor(position)}
-          aria-valuetext={clock(position) + ' of ' + clock(Math.round(duration || track.seconds))}
-          onChange={event => {
-            if (audio.current && duration) {
-              const time = event.currentTarget.valueAsNumber;
-              audio.current.currentTime = time;
-              setPosition(time);
-            }
-          }} />
-        <span aria-hidden="true">{clock(Math.round(duration || track.seconds))}</span>
-      </div>
       {state === 'error' && <span role="status" className="record-error">Audio couldn’t play. Press Play to retry.</span>}
     </section>
   );

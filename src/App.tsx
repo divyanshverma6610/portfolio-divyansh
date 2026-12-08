@@ -1,7 +1,6 @@
-import { motion, useInView } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { DevChat } from './components/DevChat';
-import { ProjectShowcase } from './components/ProjectShowcase';
+import { CaseStudyFlipStack } from './components/CaseStudyFlipStack';
 import { ActionLink } from './components/ActionLink';
 import { ParticleName } from './ParticleName';
 import { ArrowRight } from 'lucide-react';
@@ -12,39 +11,6 @@ import ContactRecord from './components/ContactRecord';
 import SwitchButton from './components/SwitchButton';
 import { sections, socialProfiles, type Page } from './pages';
 import { PROJECTS } from './projects';
-
-/* ─── Reusable Section Eyebrow ─── */
-
-function SectionEyebrow({ label }: { label: string }) {
-  return <p className="text-sm text-black/70 dark:text-white/60 font-medium">{label}</p>;
-}
-
-/* ─── Animated Section Wrapper ─── */
-
-function AnimatedSection({
-  children,
-  className = '',
-  id,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  id?: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  return (
-    <motion.section
-      ref={ref}
-      id={id}
-      initial={{ opacity: 1, y: 20 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, ease: 'easeOut' }}
-      className={className}
-    >
-      {children}
-    </motion.section>
-  );
-}
 
 /* ─── Hero ─── */
 
@@ -78,23 +44,6 @@ function Hero() {
         </div>
       </div>
     </main>
-  );
-}
-
-/* ─── Projects ─── */
-
-function Projects() {
-  return (
-    <AnimatedSection
-      id="projects"
-      className="relative z-10 mx-auto w-full max-w-[96rem] px-3 py-14 sm:px-6 lg:px-10 lg:py-20 border-t border-black/15 dark:border-white/10"
-    >
-      <SectionEyebrow label="Projects" />
-      <h1 className="mt-5 text-3xl md:text-5xl font-semibold tracking-tight leading-[1.02]">
-        Things I've shipped.
-      </h1>
-      <ProjectShowcase projects={PROJECTS} />
-    </AnimatedSection>
   );
 }
 
@@ -132,7 +81,7 @@ function Footer() {
 
 export default function App({ page }: { page: Page }) {
   useEffect(() => {
-    // Projects signals readiness after the gallery has drawn its first frame.
+    // The case studies signal readiness once their images and layout are ready.
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
@@ -143,7 +92,7 @@ export default function App({ page }: { page: Page }) {
         <Header page={page} />
         {page === 'home' ? <Hero /> : (
           <>
-            <main>{page === 'projects' ? <Projects /> : <Contact />}</main>
+            <main>{page === 'projects' ? <CaseStudyFlipStack projects={PROJECTS} /> : <Contact />}</main>
             <Footer />
           </>
         )}
