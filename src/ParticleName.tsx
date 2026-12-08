@@ -1,7 +1,7 @@
 const name = 'Divyansh Verma';
-const width = 720;
-const height = 158;
-const nameFont = '128px Anton';
+const width = 840;
+const height = 145;
+const nameFont = '700 112px Chillax';
 
 function drawName(canvas: HTMLCanvasElement | null) {
   if (!canvas) return;
@@ -27,9 +27,11 @@ function animateName(canvas: HTMLCanvasElement) {
   if (!ink) return;
   ink.font = nameFont;
   ink.textAlign = 'center';
+  const fittedSize = 112 * (width - 30) / ink.measureText(name).width;
+  ink.font = `700 ${fittedSize}px Chillax`;
   const metrics = ink.measureText(name);
   const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
-  ink.fillText(name, width / 2, baseline, width - 24);
+  ink.fillText(name, width / 2, baseline);
   const pixels = ink.getImageData(0, 0, width, height).data;
   const particles: { x: number; y: number; homeX: number; homeY: number; vx: number; vy: number }[] = [];
   for (let y = 0; y < height; y += 3) {

@@ -7,7 +7,6 @@ import './CaseStudyFlipStack.css';
 
 type Project = (typeof PROJECTS)[number];
 type Mode = 'pending' | 'stack' | 'list';
-const number = (index: number) => String(index + 1).padStart(2, '0');
 
 function CaseSheet({ project, index, total, page, stacked, active, reveal }: {
   project: Project; index: number; total: number; page: MotionValue<number>; stacked: boolean; active: boolean; reveal: () => void;
@@ -15,17 +14,17 @@ function CaseSheet({ project, index, total, page, stacked, active, reveal }: {
   // Each sheet rests on the deck briefly, then lifts and tips away from its lower edge.
   const lift = useTransform(page, value => Math.min(1, Math.max(0, (value - index - .15) / .72)));
   const depth = useTransform(page, value => Math.min(2, Math.max(0, index - value)));
-  const y = useTransform(() => `calc(${-120 * lift.get()}% + ${depth.get() * 12}px)`);
-  const rotateX = useTransform(lift, [0, 1], [0, 27]);
-  const scale = useTransform(depth, [0, 2], [1, .956]);
+  const y = useTransform(() => depth.get() * 12 - lift.get() * 14);
+  const rotateX = useTransform(lift, [0, 1], [0, -14]);
+  const scale = useTransform(() => 1 - depth.get() * .022 - lift.get() * .14);
+  const opacity = useTransform(lift, [0, .28, .83, 1], [1, 1, 0, 0]);
   return (
     <motion.article className="case-sheet" data-behind={stacked && !active || undefined}
       onFocusCapture={() => { if (stacked && !active) reveal(); }}
       aria-label={project.title} style={{ zIndex: total - index, y: stacked ? y : 0,
-        rotateX: stacked ? rotateX : 0, scale: stacked ? scale : 1 }}>
+        rotateX: stacked ? rotateX : 0, scale: stacked ? scale : 1, opacity: stacked ? opacity : 1 }}>
       <div className="case-face">
         <div className="case-copy">
-          <div className="case-caption"><span>{number(index)}</span>{project.category}</div>
           <h2>{project.title}</h2>
           <p>{project.description}</p>
           <a className="case-demo" href={project.link} target="_blank" rel="noopener noreferrer">
@@ -52,7 +51,7 @@ export function CaseStudyFlipStack({ projects }: { projects: Project[] }) {
   const { scrollYProgress } = useScroll({ target: runway, offset: ['start start', 'end end'] });
   const last = Math.max(0, projects.length - 1);
   const page = useTransform(scrollYProgress, [0, 1], [0, last]);
-  useMotionValueEvent(page, 'change', value => setActive(Math.min(last, Math.floor(value + .25))));
+  useMotionValueEvent(page, 'change', value => setActive(Math.min(last, Math.floor(value + .42))));
 
   useEffect(() => {
     const layout = inner.current;
@@ -104,10 +103,7 @@ export function CaseStudyFlipStack({ projects }: { projects: Project[] }) {
       <div className="case-pin">
         <div ref={inner} className="case-inner">
           <header className="case-header">
-            <div>
-              <p>Projects</p>
-              <h1>Things I’ve shipped.</h1>
-            </div>
+            <h1>Projects</h1>
           </header>
           <div className="case-stage">
             {projects.map((project, index) => <CaseSheet key={project.title} project={project}

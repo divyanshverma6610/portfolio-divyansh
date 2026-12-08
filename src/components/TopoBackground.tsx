@@ -438,7 +438,7 @@ export default function TopoBackground({
       rows = Math.ceil(height / CELL) + 1;
       field = new Float32Array(cols * rows);
       color = getComputedStyle(canvas).color;
-      measureContent();
+      if (labels) measureContent();
     };
 
     const sample = (now: number) => {
@@ -655,7 +655,7 @@ export default function TopoBackground({
       updateVisible();
     });
     intersection.observe(root);
-    window.addEventListener("scroll", measureContent, { passive: true });
+    if (labels) window.addEventListener("scroll", measureContent, { passive: true });
     document.addEventListener("visibilitychange", updateVisible);
     watchColor();
 

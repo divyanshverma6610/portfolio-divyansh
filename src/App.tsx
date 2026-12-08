@@ -31,9 +31,8 @@ function Hero() {
   return (
     <main id="about" className="landing">
       <div className="landing-intro">
-        <p className="landing-greeting">Hi, I’m</p>
         <h1><ParticleName /></h1>
-        <p className="landing-bio">I’m a web developer studying at GLA University in Mathura. I experiment with AI and build web apps like Infinite Tile Gallery and Portraitify.</p>
+        <p className="landing-bio">I’m a web developer at GLA University in Mathura. I built a shared pixel-art canvas and a photo editor that turns portraits into halftone prints.</p>
         <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
     </main>
@@ -47,7 +46,7 @@ function Contact() {
     <section id="contact" className="contact-layout">
       <div className="contact-intro">
         <h1 data-ink-title>Get in touch</h1>
-        <p>I’m open to projects and collaborations. Reach me on LinkedIn or explore my work on GitHub.</p>
+        <p>Message me on LinkedIn about a project, or browse my code on GitHub.</p>
         <ContactRecord />
       </div>
       <ReceiptPrinter />
@@ -66,7 +65,7 @@ export default function App({ page }: { page: Page }) {
   const Background = page === 'contact' ? InkBackground : TopoBackground;
   return (
     <>
-      <Background className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
+      <Background {...(page === 'projects' ? { speed: 0, interactive: false, labels: false } : {})} className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
         <Header page={page} />
         {page === 'home' ? <Hero /> : (
           <main>{page === 'projects' ? <CaseStudyFlipStack projects={PROJECTS} /> : <Contact />}</main>

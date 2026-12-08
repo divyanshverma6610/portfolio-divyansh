@@ -10,6 +10,7 @@
         document.documentElement.classList.toggle('dark', localStorage.getItem('portfolio-theme') !== 'light');
       } catch { /* Dark is the default when storage is unavailable. */ }
     </script>
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <!--startup-style-->
   </head>
   <body>
@@ -36,8 +37,13 @@
         const offerSkip = setTimeout(() => { skip.hidden = false; }, 12000);
 
         function dismiss() {
+          if (!loader.isConnected) return;
           clearTimeout(offerSkip);
           loader.remove();
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.getElementById('root')?.animate?.([{ opacity: 0 }, { opacity: 1 }],
+              { duration: 220, easing: 'ease-out' });
+          }
           document.removeEventListener('error', onScriptError, true);
         }
         function onScriptError(event) {

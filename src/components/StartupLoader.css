@@ -31,7 +31,7 @@
   outline: 0;
   background: var(--page-bg);
   color: var(--page-ink);
-  font-family: system-ui, sans-serif;
+  font-family: Chillax, system-ui, sans-serif;
 }
 #portfolio-startup[open] { display: grid; place-items: center; }
 #portfolio-startup::backdrop { background: var(--page-bg); }
@@ -96,4 +96,10 @@
   position: absolute;
   bottom: max(2rem, env(safe-area-inset-bottom));
   justify-self: center;
+}
+
+/* Avoid flashing the indicator between pages that are already cached. */
+@media (prefers-reduced-motion: no-preference) {
+  .startup-indicator { animation: show-startup .15s .25s backwards; }
+  @keyframes show-startup { from { opacity: 0; } to { opacity: 1; } }
 }

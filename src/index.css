@@ -1,24 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
-  font-family: Anton;
-  src: url('/fonts/anton-latin.woff2') format('woff2');
+  font-family: Chillax;
+  src: url('https://cdn.fontshare.com/wf/ZYDQ23QUC5RIWZP2XNQDB6EQIKJAJRWI/OQWULF7QT4HTMBH6W3XY6DESOSZLWT3L/7L7IIHAKMJC3Z2MTNHMMKSRMMTKZN4OJ.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 700;
   font-display: swap;
 }
 
 .particle-name {
-  font-family: Anton, Impact, sans-serif;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 700;
 }
 
 
 @theme {
   --color-brand: #fff;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Chillax', system-ui, sans-serif;
 }
 
 html {
@@ -27,7 +26,7 @@ html {
 
 html, body {
   background-color: var(--page-bg);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Chillax', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -40,7 +39,7 @@ html, body {
   display: grid;
   place-items: center;
   width: min(46rem, 88vw);
-  aspect-ratio: 720 / 158;
+  aspect-ratio: 840 / 145;
   font-size: min(8.15rem, 15.5vw);
   white-space: nowrap;
   letter-spacing: 0;
@@ -163,22 +162,20 @@ html, body {
   padding: clamp(6rem, 16vh, 10rem) var(--page-gutter) clamp(1.15rem, 3.5vh, 3rem);
   display: grid;
 }
-.landing-intro { align-self: center; width: fit-content; padding-block: 1rem; }
-.landing-greeting { font-size: clamp(1.1rem, 2vw, 1.6rem); color: var(--page-copy); }
-.landing h1 { width: fit-content; margin-block: .4rem .75rem; }
+.landing-intro { place-self: center; text-align: center; width: min(100%, 56rem); padding-block: 1rem; }
+.landing h1 { width: fit-content; margin: 0 auto .75rem; }
 .landing .particle-name {
   width: min(54rem, 75vw);
-  font-size: min(9.5rem, 13.1vw);
+  font-size: min(7.5rem, 10.3vw);
   line-height: 1;
-  margin-left: -.018em;
 }
-.landing-bio { max-width: 31rem; color: var(--page-copy); font-size: clamp(.98rem, 1.35vw, 1.15rem); line-height: 1.6; }
+.landing-bio { margin-inline: auto; max-width: 34rem; text-wrap: balance; color: var(--page-copy); font-size: clamp(.98rem, 1.35vw, 1.15rem); line-height: 1.6; }
 .landing-projects { margin-top: clamp(1.25rem, 3vh, 2.25rem); }
 .section-page { display: flex; flex-direction: column; background: var(--page-bg); }
 .section-page > main { flex: 1; }
 .section-page main > section { border-top: 0; }
 @media (max-width: 600px) {
-  .landing .particle-name { width: calc(100vw - 2 * var(--page-gutter)); font-size: 13.4vw; }
+  .landing .particle-name { width: calc(100vw - 2 * var(--page-gutter)); font-size: 11vw; }
   .landing-bio { max-width: 26rem; }
 }
 @media (max-width: 47.999rem) {
@@ -214,7 +211,7 @@ html, body {
 .contact-intro h1 {
   width: fit-content;
   max-width: 100%;
-  font: 600 clamp(3rem, 7.4vw, 6.4rem)/1.06 'Inter', system-ui, sans-serif;
+  font: 600 clamp(3rem, 7.4vw, 6.4rem)/1.06 'Chillax', system-ui, sans-serif;
   letter-spacing: -.065em;
   white-space: nowrap;
 }
@@ -258,13 +255,13 @@ html, body {
 .receipt-printer[data-phase="held"] .receipt-paper { cursor: grabbing; }
 .receipt-content {
   padding: 1.65rem clamp(.75rem, 2vw, 1.4rem) 1.2rem;
-  font: .77rem/1.45 ui-monospace, 'Courier New', monospace;
+  font: .77rem/1.45 var(--font-sans);
 }
 .receipt-content::before {
   content: ''; position: absolute; inset: 4px .4rem auto;
   border-top: 1px dotted #aaa;
 }
-.receipt-content h2 { text-align: center; font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 ui-monospace, monospace; text-transform: uppercase; letter-spacing: -.035em; }
+.receipt-content h2 { text-align: center; font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: -.035em; }
 .receipt-role, .receipt-domain { text-align: center; color: #494949; }
 .receipt-role { margin-top: .3rem; }
 .receipt-details, .receipt-links { border-top: 1px dashed #929292; margin-top: .9rem; padding-top: .65rem; }

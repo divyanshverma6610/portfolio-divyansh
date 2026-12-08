@@ -1,7 +1,6 @@
 export const PROJECTS = [
   {
     title: 'Infinite Tile Gallery',
-    category: 'Creative coding',
     imageAlt: 'Pixel-art sunset in the tile editor',
     src: '/projects/infinite-tile-gallery.webp',
     aspect: 0.8,
@@ -11,17 +10,15 @@ export const PROJECTS = [
   },
   {
     title: 'OpenTodoBoard',
-    category: 'Productivity',
     imageAlt: 'Shared task board with a July calendar and daily tasks',
     src: '/projects/opentodoboard.webp',
     aspect: 0.8,
-    description: 'A collaborative task board that helps teams and individuals organize work visually and share it with others. Built with Claude.',
+    description: 'Pick a date, write a to-do, and post it to a public board. Visitors can switch dates to see the tasks shared for each day.',
     link: 'https://opentodoboard.vercel.app/',
     action: 'Open the board',
   },
   {
     title: 'Portraitify',
-    category: 'Image processing',
     imageAlt: 'Portrait converted into a lilac halftone print',
     src: '/projects/portraitify.webp',
     original: '/projects/portraitify-original.webp',

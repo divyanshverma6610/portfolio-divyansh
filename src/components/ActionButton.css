@@ -37,7 +37,7 @@
   backdrop-filter: blur(12px);
   box-shadow: 0 0 8px rgb(255 255 255 / 8%);
   color: var(--action-ink, #fafafa);
-  font: 500 .875rem/1.25 Inter, system-ui, sans-serif;
+  font: 500 .875rem/1.25 Chillax, system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
