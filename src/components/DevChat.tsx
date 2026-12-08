@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { answerQuestion, greeting, mainChoices, projectChoices, type GuideReply } from '../devGuide';
+import { TextRepel } from './ui/text-repel';
 import './DevChat.css';
 
 function DevAvatar({ src }: { src?: string }) {
@@ -79,9 +80,9 @@ export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
       }
     }}>
       <button ref={launcher} type="button" className="dev-launcher"
-        aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog"
+        aria-label="Chat with Dev" aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog"
         onClick={() => open ? close() : setOpen(true)}>
-        <span className="dev-pill">Chat with Dev</span>
+        <span className="dev-pill"><TextRepel text="Chat with Dev" radius={32} strength={4} /></span>
         <DevAvatar src={avatarSrc} />
       </button>
       <section id={panelId} hidden={!open} className="dev-panel" role="dialog" aria-labelledby={panelId + '-title'}>
