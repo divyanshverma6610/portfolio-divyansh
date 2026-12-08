@@ -72,7 +72,6 @@ function ContactSlip({ linksActive }: { linksActive: boolean }) {
       <p className="receipt-role">Developer</p>
       <dl className="receipt-details">
         <div><dt>Based in</dt><dd>Mathura, Uttar Pradesh</dd></div>
-        <div><dt>Studying at</dt><dd>GLA University</dd></div>
         <div><dt>Availability</dt><dd>Open to opportunities</dd></div>
       </dl>
       <dl className="receipt-links">

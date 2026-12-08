@@ -18,9 +18,9 @@ const faq: { phrases: string[]; reply: GuideReply }[] = [
   {
     phrases: ['about me', 'about you', 'about divyansh', 'who is divyansh', 'introduce divyansh',
       'yourself', 'what do you do', 'what does he do', 'where are you from', 'where is he from',
-      'background', 'university', 'college', 'study', 'studying', 'education',
+      'background',
       'based', 'location', 'live', 'mathura'],
-    reply: { text: 'Divyansh Verma is a web developer studying at GLA University in Mathura, Uttar Pradesh. He builds web apps and experiments with AI.' },
+    reply: { text: 'Divyansh Verma is a web developer based in Mathura, Uttar Pradesh. He builds web apps and experiments with AI.' },
   },
   {
     phrases: ['explore projects', 'tour', 'projects', 'portfolio', 'your work', 'his work',

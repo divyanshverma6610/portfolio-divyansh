@@ -29,10 +29,9 @@ const person = {
   familyName: 'Verma',
   alternateName: 'Divyansh',
   url: siteUrl,
-  description: 'Web developer studying at GLA University in Mathura, Uttar Pradesh.',
+  description: 'Web developer based in Mathura, Uttar Pradesh.',
   jobTitle: 'Web Developer',
   homeLocation: { '@type': 'Place', name: 'Mathura, Uttar Pradesh, India' },
-  affiliation: { '@type': 'CollegeOrUniversity', name: 'GLA University', url: 'https://www.gla.ac.in/' },
   sameAs: socialProfiles.map(profile => profile.href),
 };
 

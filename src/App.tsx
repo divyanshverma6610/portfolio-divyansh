@@ -32,7 +32,6 @@ function Hero() {
     <main id="about" className="landing">
       <div className="landing-intro">
         <h1><ParticleName /></h1>
-        <p className="landing-bio">I’m a web developer at GLA University in Mathura. I built a shared pixel-art canvas and a photo editor that turns portraits into halftone prints.</p>
         <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
     </main>

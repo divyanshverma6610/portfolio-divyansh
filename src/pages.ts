@@ -1,7 +1,7 @@
 export const home = {
   id: 'home',
   title: 'Divyansh Verma | Web Developer Portfolio',
-  description: 'Divyansh Verma is a web developer studying at GLA University in Mathura. Explore his projects, including Infinite Tile Gallery, OpenTodoBoard, and Portraitify.',
+  description: 'Divyansh Verma is a web developer based in Mathura. Explore his projects, including Infinite Tile Gallery, OpenTodoBoard, and Portraitify.',
 } as const;
 
 export const sections = [
