@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { PROJECTS } from '../projects';
 import { PortraitComparison } from './PortraitComparison';
@@ -14,15 +14,14 @@ function CaseSheet({ project, index, total, page, stacked, active, reveal }: {
   // Each sheet rests on the deck briefly, then lifts and tips away from its lower edge.
   const lift = useTransform(page, value => Math.min(1, Math.max(0, (value - index - .15) / .72)));
   const depth = useTransform(page, value => Math.min(2, Math.max(0, index - value)));
-  const y = useTransform(() => depth.get() * 12 - lift.get() * 14);
-  const rotateX = useTransform(lift, [0, 1], [0, -14]);
-  const scale = useTransform(() => 1 - depth.get() * .022 - lift.get() * .14);
-  const opacity = useTransform(lift, [0, .28, .83, 1], [1, 1, 0, 0]);
+  const y = useTransform(() => `calc(${depth.get() * 12}px - ${lift.get() * 120}%)`);
+  const rotateX = useTransform(lift, [0, 1], [0, 24]);
+  const scale = useTransform(depth, [0, 2], [1, .956]);
   return (
     <motion.article className="case-sheet" data-behind={stacked && !active || undefined}
       onFocusCapture={() => { if (stacked && !active) reveal(); }}
       aria-label={project.title} style={{ zIndex: total - index, y: stacked ? y : 0,
-        rotateX: stacked ? rotateX : 0, scale: stacked ? scale : 1, opacity: stacked ? opacity : 1 }}>
+        rotateX: stacked ? rotateX : 0, scale: stacked ? scale : 1 }}>
       <div className="case-face">
         <div className="case-copy">
           <h2>{project.title}</h2>
@@ -50,7 +49,9 @@ export function CaseStudyFlipStack({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({ target: runway, offset: ['start start', 'end end'] });
   const last = Math.max(0, projects.length - 1);
-  const page = useTransform(scrollYProgress, [0, 1], [0, last]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 440, damping: 42, mass: .8,
+    restDelta: .0001, restSpeed: .001, skipInitialAnimation: true });
+  const page = useTransform(smoothScroll, [0, 1], [0, last]);
   useMotionValueEvent(page, 'change', value => setActive(Math.min(last, Math.floor(value + .42))));
 
   useEffect(() => {

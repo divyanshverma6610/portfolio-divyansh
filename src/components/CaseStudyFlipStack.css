@@ -35,9 +35,12 @@
 [data-mode="stack"] .case-stage {
   perspective: 1050px;
   isolation: isolate;
-
+  /* Leave room for the projected corners and the sheets resting below the deck. */
+  padding: .875rem 1rem 2rem;
+  margin: -.875rem -1rem -2rem;
+  mask-image: linear-gradient(to bottom, transparent, black .875rem);
 }
-.case-sheet { position: relative; min-width: 0; transform-origin: 50% 50%; }
+.case-sheet { position: relative; min-width: 0; transform-origin: 50% 85%; }
 [data-mode="stack"] .case-sheet { grid-area: 1 / 1; will-change: transform; }
 .case-sheet[data-behind] { pointer-events: none; }
 .case-face {
