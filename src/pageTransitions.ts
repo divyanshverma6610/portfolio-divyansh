@@ -1,14 +1,12 @@
 // Keep real document navigation so each route retains its own metadata and history.
 export function installPageTransitions(root: HTMLElement) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const click = new Audio();
-  click.preload = 'auto';
-  click.src = '/sounds/navigation-click.wav';
-  click.volume = .55;
+  const click = document.querySelector<HTMLAudioElement>('#control-click')!;
   let leaving: Animation | undefined;
   let destination: string | undefined;
 
-  function playClick() {
+  function waitForClick() {
+    if (click.paused || click.ended) return;
     return new Promise<void>(resolve => {
       // Slow or blocked audio must never hold up navigation.
       const deadline = window.setTimeout(done, 300);
@@ -20,8 +18,6 @@ export function installPageTransitions(root: HTMLElement) {
       }
       click.addEventListener('ended', done);
       click.addEventListener('error', done);
-      click.currentTime = 0;
-      click.play().catch(done);
     });
   }
 
@@ -32,19 +28,17 @@ export function installPageTransitions(root: HTMLElement) {
     if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')
       || (link.target && link.target !== '_self')) return;
     const url = new URL(link.href);
-    if (url.origin !== location.origin || url.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')
+    if (url.origin !== location.origin || url.hash
       || !['/', '/projects', '/contact'].includes(url.pathname)) return;
 
-    const inNav = !!link.closest('.site-header nav');
     const fade = !reduced.matches && !!root.animate;
-    if (!inNav && !fade) return;
 
     event.preventDefault();
     const pending = destination !== undefined;
     destination = url.href;
     if (pending) return;
 
-    const sound = inNav ? playClick() : undefined;
+    const sound = waitForClick();
     if (fade) {
       leaving = root.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: 140, easing: 'ease-in', fill: 'forwards',
