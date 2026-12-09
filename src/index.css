@@ -130,11 +130,6 @@ html, body {
 .landing .landing-projects { background: var(--page-ink); color: var(--page-bg); box-shadow: none; }
 .landing .landing-projects::before { display: none; }
 .landing .landing-projects:hover { opacity: .82; }
-.hero-signature { width: clamp(10rem, 17vw, 14rem); height: auto; margin: clamp(1.4rem,4svh,2.6rem) auto 0; transform: rotate(-5deg); }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(:has(#portfolio-startup[open])) .signature-ink { stroke-dasharray: 1; animation: sign-name 1.55s ease-in-out both; }
-  @keyframes sign-name { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-}
 .hero-eyes { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 39%); display: flex; gap: clamp(.5rem,2.6vw,2rem); pointer-events: none; }
 .hero-eye { position: relative; display: grid; place-items: center; width: var(--eye-size); aspect-ratio: 1; border: 2px solid #131315; border-radius: 50%; background: #fafafa; }
 .hero-pupil { width: 58%; aspect-ratio: 1; border-radius: 50%; background: #121216; position: relative; }

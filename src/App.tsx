@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { DevChat } from './components/DevChat';
 import { CaseStudyFlipStack } from './components/CaseStudyFlipStack';
 import { TrackingEyes } from './components/TrackingEyes';
-import { Signature } from './components/Signature';
 import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
 import InkBackground from './components/InkBackground';
@@ -43,7 +42,6 @@ function Hero() {
           <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
           <a className="glass-button landing-projects" href="/projects">View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
-        <Signature />
       </div>
       <TrackingEyes />
     </main>
@@ -76,7 +74,7 @@ export default function App({ page }: { page: Page }) {
   const Background = page === 'contact' ? InkBackground : TopoBackground;
   return (
     <>
-      <Background {...(page === 'projects' ? { speed: 0, interactive: false, labels: false } : {})} className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
+      <Background {...(page === 'projects' ? { labels: false } : {})} className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
         <Header page={page} />
         {page === 'home' ? <Hero /> : (
           <main>{page === 'projects' ? <CaseStudyFlipStack projects={PROJECTS} /> : <Contact />}</main>
