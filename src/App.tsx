@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { DevChat } from './components/DevChat';
 import { CaseStudyFlipStack } from './components/CaseStudyFlipStack';
-import { ParticleName } from './ParticleName';
-import { ArrowRight } from 'lucide-react';
+import { TrackingEyes } from './components/TrackingEyes';
+import { Signature } from './components/Signature';
+import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
 import InkBackground from './components/InkBackground';
 import ReceiptPrinter from './components/ReceiptPrinter';
@@ -16,10 +17,15 @@ import { PROJECTS } from './projects';
 function Header({ page }: { page: Page }) {
   return (
     <header className="site-header">
+      <a className="brand-lockup" href="/" aria-label="Divyansh Verma, home">
+        <svg viewBox="0 0 54 46" fill="none" aria-hidden="true">
+          <path d="M6 36C15 29 24 15 30 5C24 15 18 28 16 38C29 38 47 27 48 17C49 6 27 7 10 19M9 39C22 33 35 31 44 32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg><span>Divyansh.</span>
+      </a>
       <nav aria-label="Main navigation">
-        <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
+        <a href="/" aria-current={page === 'home' ? 'page' : undefined}><House size={15} aria-hidden="true" />Home</a>
         {sections.map(({ id, label }) => (
-          <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{label}</a>
+          <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{id === 'projects' ? <Layers size={15} aria-hidden="true" /> : <Mail size={15} aria-hidden="true" />}{label}</a>
         ))}
       </nav>
       <SwitchButton />
@@ -31,9 +37,15 @@ function Hero() {
   return (
     <main id="about" className="landing">
       <div className="landing-intro">
-        <h1><ParticleName /></h1>
-        <a className="glass-button landing-projects" href="/projects">View projects <ArrowRight size={16} aria-hidden="true" /></a>
+        <p className="hero-location">Hello from Mathura</p>
+        <h1>I’m Divyansh</h1>
+        <div className="hero-actions">
+          <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
+          <a className="glass-button landing-projects" href="/projects">View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </div>
+        <Signature />
       </div>
+      <TrackingEyes />
     </main>
   );
 }

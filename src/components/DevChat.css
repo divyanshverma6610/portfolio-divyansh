@@ -162,3 +162,16 @@
 @media (prefers-reduced-motion: reduce) {
   .dev-letter { transform: none !important; }
 }
+
+/* The chat bubble is the launcher. Its label appears on hover or keyboard focus. */
+.dev-launcher { position: relative; }
+.dev-launcher .dev-pill {
+  position: absolute; right: calc(100% + .5rem); white-space: nowrap;
+  opacity: 0; visibility: hidden;
+}
+.dev-launcher:is(:hover, :focus-visible) .dev-pill { opacity: 1; visibility: visible; }
+.dev-launcher[aria-expanded="true"] .dev-pill { visibility: hidden; }
+.dev-chat-glyph, .dev-avatar .dev-eyes { grid-area: 1 / 1; }
+.dev-chat-glyph { width: 59%; height: 59%; fill: currentColor; stroke-width: 1.5; }
+.dev-avatar .dev-eyes { gap: 3px; color: var(--page-ink); }
+.dev-avatar .dev-eyes::before, .dev-avatar .dev-eyes::after { width: 3px; height: 5px; }

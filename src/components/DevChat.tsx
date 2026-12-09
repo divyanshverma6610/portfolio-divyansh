@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, MessageCircle, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { answerQuestion, greeting, mainChoices, projectChoices, type GuideReply } from '../devGuide';
 import { TextRepel } from './ui/text-repel';
@@ -21,7 +21,7 @@ function DevAvatar({ src }: { src?: string }) {
       const dx = point.x - (bounds.left + bounds.width / 2);
       const dy = point.y - (bounds.top + bounds.height / 2);
       const distance = Math.hypot(dx, dy);
-      const gain = 7 / (distance + 22);
+      const gain = 3 / (distance + 22);
       face.style.setProperty('--gaze-x', dx * gain + 'px');
       face.style.setProperty('--gaze-y', dy * gain + 'px');
     }
@@ -55,7 +55,7 @@ function DevAvatar({ src }: { src?: string }) {
 
   return (
     <span ref={avatar} className="dev-avatar" aria-hidden="true">
-      {src ? <img src={src} alt="" /> : <span className="dev-eyes" />}
+      {src ? <img src={src} alt="" /> : <><MessageCircle className="dev-chat-glyph" aria-hidden="true" /><span className="dev-eyes" /></>}
     </span>
   );
 }
@@ -107,11 +107,11 @@ export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
     }
   }, [turns, open]);
 
-  function send(value: string, fromKeyboardChoice = false) {
+  function send(value: string, focusOnReply = false) {
     const question = value.trim();
     if (!question) return;
     const reply = answerQuestion(question);
-    focusReply.current = fromKeyboardChoice;
+    focusReply.current = focusOnReply;
     setTurns(previous => [...previous, { question, reply }]);
   }
 
@@ -159,7 +159,7 @@ export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
             ))}
           </div>
           <div className="dev-options" role="group" aria-label="Suggested replies">
-            {choices.map(choice => <button type="button" key={choice} onClick={event => send(choice, event.detail === 0)}>{choice}</button>)}
+            {choices.map(choice => <button type="button" key={choice} onClick={() => send(choice, true)}>{choice}</button>)}
           </div>
         </div>
         <form className="dev-compose" onSubmit={event => {
