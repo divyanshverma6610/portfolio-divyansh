@@ -124,6 +124,11 @@ html, body {
 .landing-intro { width: 100%; }
 .hero-location { color: var(--page-muted); font-size: clamp(.9rem, 1.5vw, 1.12rem); }
 .landing h1 { font-size: clamp(3.1rem, 9.8vw, 10rem); font-weight: 600; line-height: 1.06; letter-spacing: -.075em; margin: .7rem auto 1.7rem; }
+.hero-repel { display: inline-flex; vertical-align: bottom; white-space: pre; cursor: default; user-select: none; touch-action: pan-y pinch-zoom; }
+.hero-letter { display: inline-block; pointer-events: none; transition: transform .28s cubic-bezier(.18, .72, .25, 1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-letter { transform: none !important; transition: none; }
+}
 .hero-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .55rem; }
 .hero-role, .landing .landing-projects { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.6rem; padding: .5rem 1.05rem; border-radius: 99px; font-size: .94rem; }
 .hero-role { background: color-mix(in srgb, var(--page-bg) 92%, var(--page-ink)); }

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { DevChat } from './components/DevChat';
 import { TrackingEyes } from './components/TrackingEyes';
+import { TextRepel } from './components/ui/text-repel';
 import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
 import SwitchButton from './components/SwitchButton';
@@ -26,11 +27,12 @@ function Header({ page }: { page: Page }) {
 }
 
 function Hero() {
+  const heading = 'I’m Divyansh';
   return (
     <main id="about" className="landing">
       <div className="landing-intro">
         <p className="hero-location">Hello from Mathura</p>
-        <h1>I’m Divyansh</h1>
+        <h1 aria-label={heading}><TextRepel text={heading} variant="heading" /></h1>
         <div className="hero-actions">
           <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
           <a className="glass-button landing-projects" href="/projects">View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
