@@ -36,6 +36,28 @@
 #portfolio-startup[open] { display: grid; place-items: center; }
 #portfolio-startup::backdrop { background: var(--page-bg); }
 
+/* The next document starts with the same ink that covered the previous page. */
+#portfolio-startup[data-scribble],
+#portfolio-startup[data-scribble]::backdrop {
+  background: var(--page-ink);
+  color: var(--page-bg);
+}
+#portfolio-startup[data-scribble] .startup-indicator { animation-delay: .5s; }
+#page-scribble {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--page-ink);
+  display: none;
+}
+#page-scribble[data-phase] { display: block; }
+@media (orientation: portrait) {
+  #page-scribble path { transform-origin: center; transform: rotate(90deg); }
+}
+
 .startup-indicator {
   display: grid;
   justify-items: center;

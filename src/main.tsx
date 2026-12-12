@@ -6,7 +6,7 @@ import { installPageTransitions } from "./pageTransitions";
 import { pageForPath } from "./pages";
 
 const root = document.getElementById("root")!;
-installPageTransitions(root);
+installPageTransitions();
 
 loadApp(pageForPath(window.location.pathname)).then(view => {
   const app = <StrictMode>{view}</StrictMode>;

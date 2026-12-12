@@ -16,6 +16,25 @@
   </head>
   <body>
     <!--startup-loader-->
+    <svg id="page-scribble" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path pathLength="1" stroke-dasharray="1 1" stroke-linecap="round" stroke-linejoin="round" fill="none"
+        d="M -190 96
+           C 38 123 613 -60 904 3
+           C 988 22 955 40 853 64
+           C 573 124 316 329 104 360
+           C -47 382 -32 464 104 401
+           C 296 316 675 163 957 211
+           C 1020 222 979 250 872 288
+           C 695 351 305 579 114 644
+           C 21 675 54 741 153 691
+           C 427 555 767 471 937 493
+           C 1030 506 995 559 870 585
+           C 583 645 325 913 70 983
+           C -69 1021 -21 1080 105 1030
+           C 289 957 720 753 931 804
+           C 1033 829 1016 862 913 890
+           C 634 965 211 1126 -158 1234" />
+    </svg>
     <script>
       (() => {
         // Preserve bookmarks from the original one-page portfolio.
@@ -33,6 +52,15 @@
         if (openBookmarkedSection()) return;
         window.addEventListener('hashchange', openBookmarkedSection);
         const loader = document.getElementById('portfolio-startup');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const navigation = performance.getEntriesByType('navigation')[0];
+        let incoming = navigation?.type === 'back_forward';
+        try {
+          const target = sessionStorage.getItem('portfolio-scribble');
+          sessionStorage.removeItem('portfolio-scribble');
+          incoming ||= navigation?.type !== 'reload' && target === (location.pathname.replace(/\/$/, '') || '/');
+        } catch { /* The standard loader also works without storage. */ }
+        if (incoming && !reduced.matches) loader.setAttribute('data-scribble', '');
         loader.showModal();
         const skip = loader.querySelector('button');
         const offerSkip = setTimeout(() => { skip.hidden = false; }, 12000);
@@ -41,7 +69,9 @@
           if (!loader.isConnected) return;
           clearTimeout(offerSkip);
           loader.remove();
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (loader.hasAttribute('data-scribble')) {
+            document.dispatchEvent(new Event('portfolio-reveal'));
+          } else if (!reduced.matches) {
             document.getElementById('root')?.animate?.([{ opacity: 0 }, { opacity: 1 }],
               { duration: 220, easing: 'ease-out' });
           }
