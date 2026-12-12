@@ -11,6 +11,7 @@
       } catch { /* Dark is the default when storage is unavailable. */ }
     </script>
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <!--page-preload-->
     <!--startup-style-->
   </head>
   <body>
@@ -51,24 +52,21 @@
         }
         skip.addEventListener('click', dismiss);
         document.addEventListener('error', onScriptError, true);
-        Promise.all([
-          new Promise(resolve => document.addEventListener('portfolio-page-ready', resolve, { once: true })),
-          new Promise(resolve => window.addEventListener('load', resolve, { once: true }))
-            .then(() => document.fonts.ready),
-        ]).then(dismiss);
+        // Each view decides when it is usable. Fonts and background media can finish later.
+        document.addEventListener('portfolio-page-ready', dismiss, { once: true });
       })();
     </script>
     <!--app-styles-->
     <div id="root"></div>
     <audio id="control-click" src="/sounds/navigation-click.wav" preload="auto" hidden></audio>
     <script>
-      // Capture activation before chat replies, receipt actions, or the loader remove the button.
+      // Capture activation before chat replies or the loader remove the button.
       const controlClick = document.getElementById('control-click');
       controlClick.volume = .55;
       document.addEventListener('click', event => {
         if (event.button !== 0 || !(event.target instanceof Element)) return;
         const control = event.target.closest('button, a[href], [role="button"], input[type="button"], input[type="submit"], input[type="reset"]');
-        if (!control || control.matches(':disabled, [aria-disabled="true"]')) return;
+        if (!control || control.matches(':disabled, [aria-disabled="true"]') || control.closest('[data-silent-controls]')) return;
         controlClick.currentTime = 0;
         controlClick.play().catch(() => {});
       }, { capture: true });

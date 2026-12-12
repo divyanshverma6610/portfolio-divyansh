@@ -399,6 +399,7 @@ export default function TopoBackground({
     if (!(root && canvas && ctx)) {
       return;
     }
+    root.dataset.topoReady = "true";
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const noise = createNoise(seed);
@@ -616,14 +617,13 @@ export default function TopoBackground({
       }
     };
 
-    resize();
-    paint(performance.now());
-    canvas.style.opacity = "1";
-    start();
-
+    // The observer also fires on mount, before the first paint.
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      paint(performance.now());
+      lastPaint = performance.now();
+      paint(lastPaint);
+      canvas.style.opacity = "1";
+      start();
     });
     resizeObserver.observe(canvas);
     const changeMotion = () => {
@@ -703,6 +703,7 @@ export default function TopoBackground({
     }
 
     return () => {
+      delete root.dataset.topoReady;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       motion.removeEventListener("change", changeMotion);

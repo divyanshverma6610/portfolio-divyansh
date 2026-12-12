@@ -5,7 +5,7 @@ const track = {
   title: 'Boom Shaka',
   artists: 'KR$NA & Dhanda Nyoliwala',
   audio: '/music/boom-shaka.mp3',
-  cover: '/music/boom-shaka-cover.jpg',
+  cover: '/music/boom-shaka-cover.webp',
 };
 
 export default function ContactRecord() {
@@ -30,7 +30,7 @@ export default function ContactRecord() {
   }
 
   return (
-    <section className="contact-record" aria-label="Music player" data-playback={state}>
+    <section className="contact-record" aria-label="Music player" data-playback={state} data-silent-controls>
       <audio ref={audio} src={track.audio} preload="none"
         onPlay={() => setState('loading')} onPlaying={() => setState('playing')}
         onWaiting={event => { if (!event.currentTarget.paused) setState('loading'); }}

@@ -595,7 +595,7 @@ export default function ReceiptPrinter() {
 
   const status = phase === "printing" ? "Printing…" : phase === "hanging" ? "Pull down to tear" : "Ready";
   return (
-    <div className="receipt-printer" ref={cardRef} data-phase={phase} data-enhanced={enhanced || undefined}>
+    <div className="receipt-printer" ref={cardRef} data-phase={phase} data-enhanced={enhanced || undefined} data-silent-controls>
       <div className="receipt-feed" style={{ top: SLOT_Y, overflow: torn ? "visible" : "hidden" }}>
         <div
           className="receipt-paper" ref={paperRef} role="group" aria-label="Contact receipt"

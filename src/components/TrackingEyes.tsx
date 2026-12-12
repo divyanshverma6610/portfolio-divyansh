@@ -1,12 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { motion, useSpring } from 'motion/react';
 
 // The minimal two-eye variant of the supplied EyeTracking component.
 function Eye() {
   const eye = useRef<HTMLSpanElement>(null);
-  const spring = { stiffness: 300, damping: 25, mass: .5 };
-  const x = useSpring(0, spring);
-  const y = useSpring(0, spring);
+  const pupil = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,22 +13,20 @@ function Eye() {
     let frame = 0;
     function update() {
       frame = 0;
-      if (!eye.current || !cursor || reduced.matches) return;
+      if (!eye.current || !pupil.current || !cursor || reduced.matches) return;
       const rect = eye.current.getBoundingClientRect();
       const dx = cursor.x - rect.left - rect.width / 2;
       const dy = cursor.y - rect.top - rect.height / 2;
       const reach = rect.width * .20;
       const gain = reach / Math.max(reach * 3, Math.hypot(dx, dy));
-      x.set(dx * gain);
-      y.set(dy * gain);
+      pupil.current.style.transform = `translate(${dx * gain}px, ${dy * gain}px)`;
     }
     function schedule() {
       if (cursor && !frame) frame = requestAnimationFrame(update);
     }
     function rest() {
       cursor = undefined;
-      x.jump(0);
-      y.jump(0);
+      pupil.current?.style.removeProperty('transform');
     }
     window.addEventListener('pointermove', e => {
       if (reduced.matches || e.pointerType === 'touch') return;
@@ -44,9 +39,9 @@ function Eye() {
     window.addEventListener('blur', rest, options);
     reduced.addEventListener('change', rest, options);
     return () => { controller.abort(); cancelAnimationFrame(frame); };
-  }, [x, y]);
+  }, []);
 
-  return <span className="hero-eye" ref={eye}><motion.span className="hero-pupil" style={{ x, y }} /></span>;
+  return <span className="hero-eye" ref={eye}><span ref={pupil} className="hero-pupil" /></span>;
 }
 
 export function TrackingEyes() {

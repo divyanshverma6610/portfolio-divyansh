@@ -611,9 +611,14 @@ export default function InkBackground({ children, className }: InkBackgroundProp
         return;
       }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      fluid.resize(canvas.width, canvas.height);
+      const pixelWidth = Math.round(width * dpr);
+      const pixelHeight = Math.round(height * dpr);
+      // Font changes can move the headline without changing the WebGL buffers.
+      if (!root.dataset.inkReady || canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        fluid.resize(pixelWidth, pixelHeight);
+      }
       const box = title.getBoundingClientRect();
       const style = getComputedStyle(title);
       textWidth = box.width;
@@ -704,7 +709,14 @@ export default function InkBackground({ children, className }: InkBackgroundProp
       touched = -Infinity;
       start();
     };
-    const resizeObserver = new ResizeObserver(refresh);
+    const resizeObserver = new ResizeObserver(() => {
+      // The first notification usually repeats the layout just drawn above.
+      const rect = root.getBoundingClientRect();
+      const box = title.getBoundingClientRect();
+      if (rect.width !== width || rect.height !== height || box.width !== textWidth || box.height !== textHeight) {
+        refresh();
+      }
+    });
     resizeObserver.observe(root);
     resizeObserver.observe(title);
     document.fonts.addEventListener("loadingdone", refresh);

@@ -1,17 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { DevChat } from './components/DevChat';
-import { CaseStudyFlipStack } from './components/CaseStudyFlipStack';
 import { TrackingEyes } from './components/TrackingEyes';
 import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
-import InkBackground from './components/InkBackground';
-import ReceiptPrinter from './components/ReceiptPrinter';
-import ContactRecord from './components/ContactRecord';
 import SwitchButton from './components/SwitchButton';
 import { sections, type Page } from './pages';
-import { PROJECTS } from './projects';
-
-/* ─── Hero ─── */
 
 function Header({ page }: { page: Page }) {
   return (
@@ -48,39 +41,31 @@ function Hero() {
   );
 }
 
-/* ─── CTA / Contact ─── */
-
-function Contact() {
-  return (
-    <section id="contact" className="contact-layout">
-      <div className="contact-intro">
-        <h1 data-ink-title>Get in touch</h1>
-        <p>Message me on LinkedIn about a project, or browse my code on GitHub.</p>
-        <ContactRecord />
-      </div>
-      <ReceiptPrinter />
-    </section>
-  );
-}
-
-/* ─── App ─── */
-
-export default function App({ page }: { page: Page }) {
+function App({ page, children }: { page: Page; children: ReactNode }) {
   useEffect(() => {
     // The case studies signal readiness once their images and layout are ready.
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
-  const Background = page === 'contact' ? InkBackground : TopoBackground;
+  return <>{children}<DevChat /></>;
+}
+
+// Prerender and hydrate the same view, downloading only the selected page's effects.
+export async function loadApp(page: Page) {
+  const header = <Header page={page} />;
+  if (page === 'contact') {
+    const { default: Contact } = await import('./views/Contact');
+    return <App page={page}><Contact>{header}</Contact></App>;
+  }
+
+  const projects = page === 'projects';
+  const View = projects ? (await import('./views/Projects')).default : Hero;
   return (
-    <>
-      <Background {...(page === 'projects' ? { labels: false } : {})} className={'portfolio-shell ' + (page === 'home' ? 'home-page' : 'section-page ' + page + '-page')}>
-        <Header page={page} />
-        {page === 'home' ? <Hero /> : (
-          <main>{page === 'projects' ? <CaseStudyFlipStack projects={PROJECTS} /> : <Contact />}</main>
-        )}
-      </Background>
-      <DevChat />
-    </>
+    <App page={page}>
+      <TopoBackground labels={!projects} className={projects ? 'portfolio-shell section-page projects-page' : 'portfolio-shell home-page'}>
+        {header}
+        <View />
+      </TopoBackground>
+    </App>
   );
 }

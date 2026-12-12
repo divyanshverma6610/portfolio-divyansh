@@ -77,10 +77,14 @@ function prerenderPages(): Plugin {
         appType: "custom",
       });
       try {
-        const { default: App } = await server.ssrLoadModule("/src/App.tsx");
+        const { loadApp } = await server.ssrLoadModule("/src/App.tsx");
         for (const page of portfolioPages) {
-          const html = withHead(template, page).replace('<div id="root"></div>', () =>
-            '<div id="root">' + renderToString(createElement(App, { page: page.id })) + '</div>');
+          const view = await loadApp(page.id);
+          const route = Object.values(bundle).find(chunk => chunk.type === "chunk"
+            && chunk.isDynamicEntry && chunk.name.toLowerCase() === page.id);
+          const html = withHead(template, page)
+            .replace("<!--page-preload-->", () => route ? `<link rel="modulepreload" href="/${route.fileName}" />` : "")
+            .replace('<div id="root"></div>', () => '<div id="root">' + renderToString(view) + '</div>');
           if (page.id === "home") entry.source = html;
           else this.emitFile({ type: "asset", fileName: `${page.id}/index.html`, source: html });
         }
@@ -93,6 +97,8 @@ function prerenderPages(): Plugin {
 }
 
 export default defineConfig({
+  // Keep the prerendered pages styled even when a route bundle is unavailable.
+  build: { cssCodeSplit: false },
   plugins: [react(), tailwindcss(), startupShell(), prerenderPages()],
   resolve: {
     alias: {
