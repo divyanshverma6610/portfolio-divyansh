@@ -9,7 +9,6 @@ export function StartupLoader() {
         </div>
         <output aria-live="polite">Loading portfolio…</output>
       </div>
-      <button type="button" className="glass-button startup-skip" hidden>Open portfolio now</button>
     </dialog>
   );
 }

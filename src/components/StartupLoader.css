@@ -54,6 +54,24 @@
   display: none;
 }
 #page-scribble[data-phase] { display: block; }
+/* Keep both halves in the initial HTML so a slow app bundle can't delay the reveal. */
+#page-scribble[data-phase] path {
+  animation: scribble-cover 480ms cubic-bezier(.28,.2,.68,.84) both;
+}
+#page-scribble[data-phase="reveal"] path { animation-name: scribble-reveal; }
+@keyframes scribble-cover {
+  from { stroke-dashoffset: 1; stroke-width: 112px; }
+  68% { stroke-dashoffset: .32; stroke-width: 136px; }
+  to { stroke-dashoffset: 0; stroke-width: 360px; }
+}
+@keyframes scribble-reveal {
+  from { stroke-dashoffset: 2; stroke-width: 360px; }
+  32% { stroke-dashoffset: 1.68; stroke-width: 136px; }
+  to { stroke-dashoffset: 1; stroke-width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-scribble[data-phase] { display: none; }
+}
 @media (orientation: portrait) {
   #page-scribble path { transform-origin: center; transform: rotate(90deg); }
 }
@@ -113,12 +131,6 @@
   .startup-ring { animation-name: startup-breathe; animation-timing-function: ease-in-out; }
 }
 @keyframes startup-breathe { 50% { opacity: calc(var(--opacity) * .5); } }
-
-.glass-button.startup-skip {
-  position: absolute;
-  bottom: max(2rem, env(safe-area-inset-bottom));
-  justify-self: center;
-}
 
 /* Avoid flashing the indicator between pages that are already cached. */
 @media (prefers-reduced-motion: no-preference) {

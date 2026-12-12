@@ -52,6 +52,7 @@
         if (openBookmarkedSection()) return;
         window.addEventListener('hashchange', openBookmarkedSection);
         const loader = document.getElementById('portfolio-startup');
+        const scribble = document.getElementById('page-scribble');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         const navigation = performance.getEntriesByType('navigation')[0];
         let incoming = navigation?.type === 'back_forward';
@@ -62,25 +63,30 @@
         } catch { /* The standard loader also works without storage. */ }
         if (incoming && !reduced.matches) loader.setAttribute('data-scribble', '');
         loader.showModal();
-        const skip = loader.querySelector('button');
-        const offerSkip = setTimeout(() => { skip.hidden = false; }, 12000);
+        // Show the prerendered page automatically if an image or module stalls.
+        const fallback = setTimeout(dismiss, incoming ? 1500 : 4000);
+        scribble.addEventListener('animationend', event => {
+          if (event.animationName === 'scribble-reveal' && scribble.dataset.phase === 'reveal') {
+            delete scribble.dataset.phase;
+          }
+        });
 
         function dismiss() {
           if (!loader.isConnected) return;
-          clearTimeout(offerSkip);
+          clearTimeout(fallback);
           loader.remove();
-          if (loader.hasAttribute('data-scribble')) {
-            document.dispatchEvent(new Event('portfolio-reveal'));
+          if (loader.hasAttribute('data-scribble') && !reduced.matches) {
+            scribble.dataset.phase = 'reveal';
           } else if (!reduced.matches) {
             document.getElementById('root')?.animate?.([{ opacity: 0 }, { opacity: 1 }],
               { duration: 220, easing: 'ease-out' });
           }
           document.removeEventListener('error', onScriptError, true);
+          document.removeEventListener('portfolio-page-ready', dismiss);
         }
         function onScriptError(event) {
           if (event.target instanceof HTMLScriptElement && event.target.type === 'module') dismiss();
         }
-        skip.addEventListener('click', dismiss);
         document.addEventListener('error', onScriptError, true);
         // Each view decides when it is usable. Fonts and background media can finish later.
         document.addEventListener('portfolio-page-ready', dismiss, { once: true });
@@ -90,7 +96,7 @@
     <div id="root"></div>
     <audio id="control-click" src="/sounds/navigation-click.wav" preload="auto" hidden></audio>
     <script>
-      // Capture activation before chat replies or the loader remove the button.
+      // Capture activation before chat replies remove the button.
       const controlClick = document.getElementById('control-click');
       controlClick.volume = .55;
       document.addEventListener('click', event => {

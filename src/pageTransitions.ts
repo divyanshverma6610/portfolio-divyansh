@@ -4,44 +4,20 @@ export function installPageTransitions() {
   const click = document.querySelector<HTMLAudioElement>('#control-click')!;
   const overlay = document.querySelector<SVGSVGElement>('#page-scribble')!;
   const line = overlay.querySelector('path')!;
-  let stroke: Animation | undefined;
   let destination: URL | undefined;
 
-  function resetStroke() {
-    stroke?.cancel();
-    stroke = undefined;
-    delete overlay.dataset.phase;
+  function coverPage() {
+    if (reduced.matches || !line.getAnimations) return;
+
+    overlay.dataset.phase = 'cover';
+    const [stroke] = line.getAnimations();
+    // Changing the motion preference can cancel the animation during navigation.
+    return stroke?.finished.catch(() => {});
   }
 
-  function scribble(phase: 'cover' | 'reveal') {
-    resetStroke();
-    if (reduced.matches || !line.animate) return;
-
-    overlay.dataset.phase = phase;
-    // The head draws across the page, then the tail follows the same route.
-    // Widen the stroke at the handoff so even the corners are completely inked.
-    const covering = phase === 'cover';
-    const animation = line.animate(covering ? [
-      { strokeDashoffset: '1', strokeWidth: '112px' },
-      { strokeDashoffset: '.32', strokeWidth: '136px', offset: .68 },
-      { strokeDashoffset: '0', strokeWidth: '360px' },
-    ] : [
-      { strokeDashoffset: '2', strokeWidth: '360px' },
-      { strokeDashoffset: '1.68', strokeWidth: '136px', offset: .32 },
-      { strokeDashoffset: '1', strokeWidth: '112px' },
-    ], {
-      duration: 480,
-      easing: 'cubic-bezier(.28,.2,.68,.84)',
-      fill: 'both',
-    });
-    stroke = animation;
-    return animation.finished.then(() => {
-      if (!covering && stroke === animation) resetStroke();
-    }, () => { /* A new navigation can interrupt the reveal. */ });
-  }
-
-  document.addEventListener('portfolio-reveal', () => scribble('reveal'), { once: true });
-  reduced.addEventListener('change', () => { if (reduced.matches) resetStroke(); });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) delete overlay.dataset.phase;
+  });
 
   function waitForClick() {
     if (click.paused || click.ended) return;
@@ -80,7 +56,7 @@ export function installPageTransitions() {
     }
 
     destination = url;
-    Promise.all([waitForClick(), scribble('cover')]).then(() => {
+    Promise.all([waitForClick(), coverPage()]).then(() => {
       if (!destination) return;
       if (overlay.dataset.phase === 'cover') {
         try {
@@ -94,6 +70,7 @@ export function installPageTransitions() {
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     destination = undefined;
-    scribble('reveal');
+    if (reduced.matches) delete overlay.dataset.phase;
+    else overlay.dataset.phase = 'reveal';
   });
 }
