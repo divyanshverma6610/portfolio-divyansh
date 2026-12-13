@@ -48,6 +48,7 @@ const projectAliases: Record<string, string[]> = {
   'Infinite Tile Gallery': ['tile gallery', 'infinite tile', 'pixel tile', 'pixel art'],
   OpenTodoBoard: ['open todo board', 'open to do board', 'open todo', 'todo board', 'task board'],
   Portraitify: ['profile editor', 'photo editor', 'halftone', 'ascii art', 'spiral drawings'],
+  'Diwar Kagaz': ['wallpaper', 'wallpapers', 'diwar kaagaz', 'deewar kagaz'],
 };
 
 function normalize(text: string) {

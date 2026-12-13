@@ -27,4 +27,13 @@ export const PROJECTS = [
     link: 'https://profile-editor-101.vercel.app/',
     action: 'Open the profile editor',
   },
+  {
+    title: 'Diwar Kagaz',
+    imageAlt: 'Diwar Kagaz wallpaper gallery with a sunset, mountain peaks, a neon car, and a red sun',
+    src: '/projects/diwar-kagaz.webp',
+    aspect: 640 / 716,
+    description: 'Preview and download live and static wallpapers for your phone or desktop.',
+    link: 'https://diwar-kagaz.vercel.app/',
+    action: 'Browse wallpapers',
+  },
 ];

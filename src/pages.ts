@@ -1,7 +1,7 @@
 export const home = {
   id: 'home',
   title: 'Divyansh Verma | Web Developer Portfolio',
-  description: 'Divyansh Verma is a web developer based in Mathura. Explore his projects, including Infinite Tile Gallery, OpenTodoBoard, and Portraitify.',
+  description: 'Divyansh Verma is a web developer based in Mathura. Explore his projects, including Infinite Tile Gallery, OpenTodoBoard, Portraitify, and Diwar Kagaz.',
 } as const;
 
 export const sections = [
@@ -9,7 +9,7 @@ export const sections = [
     id: 'projects',
     label: 'Projects',
     title: 'Web Projects by Divyansh Verma',
-    description: 'Explore Divyansh Verma’s projects. Draw pixel art with Infinite Tile Gallery, organize tasks with OpenTodoBoard, or create a halftone portrait with Portraitify.',
+    description: 'Explore Divyansh Verma’s web projects. Draw pixel art, share tasks, edit portraits, or download live and static wallpapers from Diwar Kagaz.',
   },
   {
     id: 'contact',

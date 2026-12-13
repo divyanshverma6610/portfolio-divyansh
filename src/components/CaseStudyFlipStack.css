@@ -7,7 +7,7 @@
   --case-board: #d8d8d2;
   --case-dot: #b9b9b4;
 }
-:root.dark .case-runway, .case-sheet:nth-child(3n + 2) {
+:root.dark .case-runway, .case-sheet:nth-child(even) {
   --case-paper: #222224;
   --case-type: #f5f4ef;
   --case-muted: #c5c4c1;
@@ -15,7 +15,7 @@
   --case-board: #38383a;
   --case-dot: #4d4d50;
 }
-:root.dark .case-sheet:nth-child(3n + 2) {
+:root.dark .case-sheet:nth-child(even) {
   --case-paper: #e7e6df;
   --case-type: #1c1c1b;
   --case-muted: #474743;
