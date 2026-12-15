@@ -136,6 +136,8 @@ html, body {
 .landing .landing-projects::before { display: none; }
 .landing .landing-projects:hover { opacity: .82; }
 .hero-eyes { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 39%); display: flex; gap: clamp(.5rem,2.6vw,2rem); pointer-events: none; }
+.hero-pair { display: flex; gap: inherit; }
+.hero-tour, .hero-subtitle { display: none; }
 .hero-eye { position: relative; display: grid; place-items: center; width: var(--eye-size); aspect-ratio: 1; border: 2px solid #131315; border-radius: 50%; background: #fafafa; }
 .hero-pupil { width: 58%; aspect-ratio: 1; border-radius: 50%; background: #121216; position: relative; }
 @media (prefers-reduced-motion: no-preference) {
@@ -255,12 +257,8 @@ html, body {
   .site-header nav { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
   .theme-switch { grid-column: 2; grid-row: 1; width: 2.75rem; padding: 0; }
   .theme-switch .switch-label { display: none; }
-  .landing h1 { margin-bottom: 1.3rem; }
 }
 .site-header .theme-switch { border-radius: 99px; }
-@media (max-width: 30rem) {
-  .landing { --eye-size: clamp(5.4rem, 26vw, 7.3rem); }
-}
 
 /* The motion canvases and their stills contain only grayscale ink. */
 :root:not(.dark) :is(.topo-surface, .ink-surface) { filter: invert(1); }
@@ -268,3 +266,159 @@ html, body {
 :root:not(.dark) .printer-housing { color: #181818; background: linear-gradient(#f4f4f4, #dedede 78%, #d4d4d4); border-color: #b5b5b5; }
 :root:not(.dark) .printer-status { color: #4a4a4a; }
 :root:not(.dark) :is(.glass-button:focus-visible, .portrait-comparison:focus-within) { outline-color: #252525; }
+
+/* Phone home — the character is the chat launcher and the dock stays in thumb reach. */
+@media (max-width: 43rem), (pointer: coarse) and (max-width: 60rem) and (max-height: 31rem) {
+  .home-page {
+    --dock-edge: max(clamp(.75rem, 2.5svh, 1.35rem), env(safe-area-inset-bottom));
+    min-height: 100dvh;
+  }
+  .home-page .site-header {
+    grid-template-columns: 1fr auto;
+    padding: max(clamp(.8rem, 2.7svh, 1.5rem), env(safe-area-inset-top)) var(--page-gutter) .5rem;
+  }
+  .home-page .theme-switch { width: 2.75rem; padding: 0; }
+  .home-page .switch-label { display: none; }
+  .home-page .site-header nav {
+    position: fixed;
+    inset: auto 0 var(--dock-edge);
+    margin-inline: auto;
+    width: min(92%, 25rem);
+    padding: .35rem;
+    justify-content: space-between;
+    background: color-mix(in srgb, var(--page-bg) 89%, var(--page-ink));
+    box-shadow: 0 4px 15px #0002;
+  }
+  .home-page .site-header nav a {
+    flex: 1 auto;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding-inline: .3rem;
+    font-size: clamp(.81rem, 3.95vw, 1rem);
+    font-weight: 550;
+    gap: clamp(.3rem, 1.7vw, .5rem);
+  }
+  .home-page .site-header nav svg { width: 1.14em; height: 1.14em; stroke-width: 2.4; }
+  .home-page .site-header nav a[aria-current="page"] {
+    background: var(--page-ink);
+    color: var(--page-bg);
+    font-weight: 650;
+  }
+  .home-page .topo-surface { opacity: .28; overflow: hidden; }
+  .landing {
+    --eye-size: clamp(4rem, min(27.5vw, 13.6svh), 8.5rem);
+    padding: 1rem 0 calc(var(--dock-edge) + 4.6rem + 6svh);
+  }
+  .landing-intro { min-width: 0; }
+  .hero-location, .hero-role { display: none; }
+  .landing h1 {
+    font-size: min(14.35vw, 8.1svh, 5rem);
+    letter-spacing: -.067em;
+    margin: clamp(.85rem, 2.4svh, 1.6rem) auto 0;
+    line-height: 1.12;
+  }
+  .hero-subtitle {
+    display: block;
+    margin-top: clamp(.45rem, 1.35svh, .85rem);
+    color: var(--page-muted);
+    font-size: clamp(.94rem, 4.45vw, 1.18rem);
+    font-weight: 450;
+    line-height: 1.4;
+  }
+  .landing .landing-projects {
+    margin-top: clamp(1.3rem, 4.5svh, 2.5rem);
+    min-height: clamp(2.85rem, 6.8svh, 3.5rem);
+    padding-inline: 1.45rem;
+    font-size: clamp(1rem, 4.35vw, 1.13rem);
+    font-weight: 550;
+  }
+  .landing-projects svg { width: 1.18em; height: 1.18em; }
+  .hero-eyes {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: fit-content;
+    margin: calc(var(--eye-size) * .92) auto 0;
+    gap: calc(var(--eye-size) * .045);
+  }
+  .hero-tour {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: 45%;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: pinch-zoom;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hero-tour:focus-visible { outline: 2px dashed currentColor; outline-offset: 6px; }
+  .tour-hint {
+    position: absolute;
+    width: calc(var(--eye-size) * 1.23);
+    left: 62%;
+    bottom: 103%;
+    pointer-events: auto;
+  }
+  .hero-pair::before, .hero-pair::after {
+    content: '';
+    position: absolute;
+    width: 10%;
+    height: 3%;
+    background: currentColor;
+    border-radius: 1rem;
+    top: 1%;
+    left: -9%;
+    transform: rotate(44deg);
+  }
+  .hero-pair::after { width: 7%; left: -2%; top: -5%; transform: rotate(69deg); }
+  .hero-eye {
+    aspect-ratio: .79;
+    border: none;
+    background: #fff;
+    box-shadow: 0 0 0 2px #000;
+  }
+  .hero-pupil { width: 61%; background: #090909; transform: var(--idle-gaze, translate(10%, -8%)); }
+  .hero-pupil::after { width: 17%; top: 18%; right: 15%; }
+  .home-page + .dev-dock { right: 50%; transform: translateX(50%); --dev-size: 0px; }
+  .home-page + .dev-dock .dev-launcher { display: none; }
+  .home-page + .dev-dock .dev-panel {
+    right: 50%;
+    transform: translateX(50%);
+    --panel-gap: max(.25rem, calc(4.7rem - var(--dev-keyboard, 0px)));
+    bottom: var(--panel-gap);
+    max-height: min(29rem, calc(var(--dev-view-height, 100dvh) - var(--panel-gap) - 2rem));
+  }
+  .landing-intro:has(.hero-tour[aria-expanded="true"]) > :not(.hero-eyes) { visibility: hidden; }
+
+  @media (max-height: 34rem) {
+    .landing { padding-block: .3rem calc(var(--dock-edge) + 4.25rem); }
+    .landing .landing-projects { margin-top: 1rem; }
+  }
+  @media (min-width: 29rem) and (max-height: 31rem) {
+    .landing-intro { display: grid; grid-template-columns: 40% 60%; align-items: center; }
+    .hero-eyes { grid-row: 1 / 4; }
+    .landing h1 { font-size: min(9.1vw, 16svh); margin: 0; }
+    .hero-subtitle { font-size: min(3.4vw, 1rem); margin-top: .3rem; }
+    .landing .landing-projects { margin-top: .75rem; min-height: 2.75rem; font-size: .92rem; padding-inline: .9rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-page .topo-surface canvas {
+      position: absolute;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
+      animation: map-pan 18s ease-in-out infinite alternate;
+    }
+    @keyframes map-pan {
+      from { transform: translate(-4%, 4%); }
+      to { transform: translate(4%, -4%); }
+    }
+    .hero-pair { position: relative; }
+    .hero-eye { animation: tour-blink 8.7s infinite; }
+    .hero-tour[aria-expanded="true"] + .hero-pair { animation: dev-hop .42s ease-out; }
+    @keyframes tour-blink {
+      0%, 32%, 35%, 79%, 82%, 100% { scale: 1 1; }
+      33.5%, 80.5% { scale: 1 .06; }
+    }
+  }
+}

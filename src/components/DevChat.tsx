@@ -1,5 +1,5 @@
 import { ArrowUp, ArrowUpRight, MessageCircle, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { answerQuestion, greeting, mainChoices, projectChoices, type GuideReply } from '../devGuide';
 import { TextRepel } from './ui/text-repel';
 import './DevChat.css';
@@ -62,7 +62,23 @@ function DevAvatar({ src }: { src?: string }) {
 
 type Turn = { question: string; reply: GuideReply };
 
-export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
+const ChatContext = createContext<{
+  open: boolean;
+  panelId: string;
+  toggle: (button: HTMLButtonElement) => void;
+} | null>(null);
+
+export function ChatLauncher({ children, className, label }: { children: ReactNode; className: string; label: string }) {
+  const chat = useContext(ChatContext)!;
+  return (
+    <button type="button" className={className} aria-label={label} aria-expanded={chat.open}
+      aria-controls={chat.panelId} aria-haspopup="dialog" onClick={event => chat.toggle(event.currentTarget)}>
+      {children}
+    </button>
+  );
+}
+
+export function DevChat({ avatarSrc, children }: { avatarSrc?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
@@ -120,19 +136,23 @@ export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
     launcher.current?.focus({ preventScroll: true });
   }
 
-  return (
+  function toggle(button: HTMLButtonElement) {
+    if (open) return close();
+    launcher.current = button;
+    setOpen(true);
+  }
+
+  const chatDock = (
     <div className="dev-dock" ref={dock} onKeyDown={event => {
       if (open && event.key === 'Escape') {
         event.stopPropagation();
         close();
       }
     }}>
-      <button ref={launcher} type="button" className="dev-launcher"
-        aria-label="Chat with Dev" aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog"
-        onClick={() => open ? close() : setOpen(true)}>
+      <ChatLauncher className="dev-launcher" label="Chat with Dev">
         <span className="dev-pill"><TextRepel text="Chat with Dev" radius={32} strength={4} /></span>
         <DevAvatar src={avatarSrc} />
-      </button>
+      </ChatLauncher>
       <section id={panelId} hidden={!open} className="dev-panel" role="dialog" aria-labelledby={panelId + '-title'}>
         <header className="dev-header">
           <div>
@@ -174,5 +194,12 @@ export function DevChat({ avatarSrc }: { avatarSrc?: string }) {
         </form>
       </section>
     </div>
+  );
+
+  return (
+    <ChatContext.Provider value={{ open, panelId, toggle }}>
+      {children}
+      {chatDock}
+    </ChatContext.Provider>
   );
 }

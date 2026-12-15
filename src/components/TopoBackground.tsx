@@ -31,6 +31,8 @@ export interface TopoBackgroundProps {
   seed?: number;
   /** Print elevations on the index contours, as on a survey map. */
   labels?: boolean;
+  /** Let CSS pan one rendered map on small screens. */
+  panQuery?: string;
 }
 
 // Distance between field samples, in CSS px. Contours are traced through
@@ -388,6 +390,7 @@ export default function TopoBackground({
   interactive = true,
   seed = 26,
   labels = true,
+  panQuery,
 }: TopoBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -401,7 +404,9 @@ export default function TopoBackground({
     }
     root.dataset.topoReady = "true";
 
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)" + (panQuery ? ", " + panQuery : "")
+    );
     const noise = createNoise(seed);
 
     let width = 0;
@@ -715,7 +720,7 @@ export default function TopoBackground({
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
     };
-  }, [interval, speed, interactive, seed, labels]);
+  }, [interval, speed, interactive, seed, labels, panQuery]);
 
   return (
     <div className={className} ref={rootRef}>

@@ -5,6 +5,7 @@ import { TextRepel } from './components/ui/text-repel';
 import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
 import TopoBackground from './components/TopoBackground';
 import SwitchButton from './components/SwitchButton';
+import { mobileHome } from './utils/mobileHome';
 import { sections, type Page } from './pages';
 
 function Header({ page }: { page: Page }) {
@@ -31,14 +32,15 @@ function Hero() {
   return (
     <main id="about" className="landing">
       <div className="landing-intro">
+        <TrackingEyes />
         <p className="hero-location">Hello from Mathura</p>
         <h1 aria-label={heading}><TextRepel text={heading} variant="heading" /></h1>
+        <p className="hero-subtitle">Web developer in Mathura</p>
         <div className="hero-actions">
           <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
           <a className="glass-button landing-projects" href="/projects">View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
-      <TrackingEyes />
     </main>
   );
 }
@@ -49,7 +51,7 @@ function App({ page, children }: { page: Page; children: ReactNode }) {
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
-  return <>{children}<DevChat /></>;
+  return <DevChat>{children}</DevChat>;
 }
 
 // Prerender and hydrate the same view, downloading only the selected page's effects.
@@ -64,7 +66,8 @@ export async function loadApp(page: Page) {
   const View = projects ? (await import('./views/Projects')).default : Hero;
   return (
     <App page={page}>
-      <TopoBackground labels={!projects} className={projects ? 'portfolio-shell section-page projects-page' : 'portfolio-shell home-page'}>
+      <TopoBackground labels={!projects} panQuery={projects ? undefined : mobileHome}
+        className={projects ? 'portfolio-shell section-page projects-page' : 'portfolio-shell home-page'}>
         {header}
         <View />
       </TopoBackground>
