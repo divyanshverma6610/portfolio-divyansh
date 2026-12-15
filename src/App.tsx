@@ -1,5 +1,4 @@
 import { useEffect, type ReactNode } from 'react';
-import { DevChat } from './components/DevChat';
 import { TrackingEyes } from './components/TrackingEyes';
 import { TextRepel } from './components/ui/text-repel';
 import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
@@ -34,7 +33,7 @@ function Hero() {
       <div className="landing-intro">
         <TrackingEyes />
         <p className="hero-location">Hello from Mathura</p>
-        <h1 aria-label={heading}><TextRepel text={heading} variant="heading" /></h1>
+        <h1 aria-label={heading}><TextRepel text={heading} /></h1>
         <p className="hero-subtitle">Web developer in Mathura</p>
         <div className="hero-actions">
           <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
@@ -51,7 +50,7 @@ function App({ page, children }: { page: Page; children: ReactNode }) {
     if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
   }, [page]);
 
-  return <DevChat>{children}</DevChat>;
+  return children;
 }
 
 // Prerender and hydrate the same view, downloading only the selected page's effects.

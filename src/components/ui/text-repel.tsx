@@ -6,17 +6,14 @@ interface TextRepelProps {
   text: string;
   radius?: number;
   strength?: number;
-  variant?: 'compact' | 'heading';
 }
 
-export function TextRepel({ text, radius = 120, strength = 45, variant = 'compact' }: TextRepelProps) {
-  const heading = variant === 'heading';
-
+export function TextRepel({ text, radius = 120, strength = 45 }: TextRepelProps) {
   function repel(event: PointerEvent<HTMLSpanElement>) {
-    if ((!heading && event.pointerType !== 'mouse') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const row = event.currentTarget;
     // Keep the reach and travel proportional to the heading on smaller screens.
-    const scale = heading ? Math.min(1, row.offsetHeight / 120) : 1;
+    const scale = Math.min(1, row.offsetHeight / 120);
     const reach = radius * scale;
 
     // Measure the stationary slot so the glyph never chases its own position.
@@ -31,8 +28,7 @@ export function TextRepel({ text, radius = 120, strength = 45, variant = 'compac
       }
       const gain = strength * scale * (1 - distance / reach) ** 2 / distance;
       const x = dx * gain;
-      const tilt = heading ? ` rotate(${x * .3}deg)` : '';
-      letter.style.transform = `translate(${x}px, ${dy * gain}px)${tilt}`;
+      letter.style.transform = `translate(${x}px, ${dy * gain}px) rotate(${x * .3}deg)`;
     }
   }
 
@@ -45,9 +41,9 @@ export function TextRepel({ text, radius = 120, strength = 45, variant = 'compac
   return (
     <span
       data-text-repel=""
-      className={heading ? 'hero-repel' : 'dev-repel'}
+      className="hero-repel"
       aria-hidden="true"
-      onPointerDown={heading ? repel : undefined}
+      onPointerDown={repel}
       onPointerMove={repel}
       onPointerUp={event => { if (event.pointerType !== 'mouse') reset(event); }}
       onPointerLeave={reset}
@@ -55,7 +51,7 @@ export function TextRepel({ text, radius = 120, strength = 45, variant = 'compac
     >
       {Array.from(text, (letter, index) => (
         <span key={index}>
-          {letter === ' ' ? ' ' : <span data-repel-letter="" className={heading ? 'hero-letter' : 'dev-letter'}>{letter}</span>}
+          {letter === ' ' ? ' ' : <span data-repel-letter="" className="hero-letter">{letter}</span>}
         </span>
       ))}
     </span>

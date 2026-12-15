@@ -136,8 +136,7 @@ html, body {
 .landing .landing-projects::before { display: none; }
 .landing .landing-projects:hover { opacity: .82; }
 .hero-eyes { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 39%); display: flex; gap: clamp(.5rem,2.6vw,2rem); pointer-events: none; }
-.hero-pair { display: flex; gap: inherit; }
-.hero-tour, .hero-subtitle { display: none; }
+.hero-subtitle { display: none; }
 .hero-eye { position: relative; display: grid; place-items: center; width: var(--eye-size); aspect-ratio: 1; border: 2px solid #131315; border-radius: 50%; background: #fafafa; }
 .hero-pupil { width: 58%; aspect-ratio: 1; border-radius: 50%; background: #121216; position: relative; }
 @media (prefers-reduced-motion: no-preference) {
@@ -267,7 +266,7 @@ html, body {
 :root:not(.dark) .printer-status { color: #4a4a4a; }
 :root:not(.dark) :is(.glass-button:focus-visible, .portrait-comparison:focus-within) { outline-color: #252525; }
 
-/* Phone home — the character is the chat launcher and the dock stays in thumb reach. */
+/* Center the phone introduction between the header and the bottom navigation. */
 @media (max-width: 43rem), (pointer: coarse) and (max-width: 60rem) and (max-height: 31rem) {
   .home-page {
     --dock-edge: max(clamp(.75rem, 2.5svh, 1.35rem), env(safe-area-inset-bottom));
@@ -307,7 +306,7 @@ html, body {
   .home-page .topo-surface { opacity: .28; overflow: hidden; }
   .landing {
     --eye-size: clamp(4rem, min(27.5vw, 13.6svh), 8.5rem);
-    padding: 1rem 0 calc(var(--dock-edge) + 4.6rem + 6svh);
+    padding: 1rem 0 calc(var(--dock-edge) + 4.6rem);
   }
   .landing-intro { min-width: 0; }
   .hero-location, .hero-role { display: none; }
@@ -338,28 +337,12 @@ html, body {
     inset: auto;
     transform: none;
     width: fit-content;
-    margin: calc(var(--eye-size) * .92) auto 0;
+    margin-inline: auto;
     gap: calc(var(--eye-size) * .045);
-  }
-  .hero-tour {
-    display: block;
-    position: absolute;
-    inset: 0;
-    border-radius: 45%;
-    cursor: pointer;
     pointer-events: auto;
     touch-action: pinch-zoom;
-    -webkit-tap-highlight-color: transparent;
   }
-  .hero-tour:focus-visible { outline: 2px dashed currentColor; outline-offset: 6px; }
-  .tour-hint {
-    position: absolute;
-    width: calc(var(--eye-size) * 1.23);
-    left: 62%;
-    bottom: 103%;
-    pointer-events: auto;
-  }
-  .hero-pair::before, .hero-pair::after {
+  .hero-eyes::before, .hero-eyes::after {
     content: '';
     position: absolute;
     width: 10%;
@@ -370,7 +353,7 @@ html, body {
     left: -9%;
     transform: rotate(44deg);
   }
-  .hero-pair::after { width: 7%; left: -2%; top: -5%; transform: rotate(69deg); }
+  .hero-eyes::after { width: 7%; left: -2%; top: -5%; transform: rotate(69deg); }
   .hero-eye {
     aspect-ratio: .79;
     border: none;
@@ -379,16 +362,6 @@ html, body {
   }
   .hero-pupil { width: 61%; background: #090909; transform: var(--idle-gaze, translate(10%, -8%)); }
   .hero-pupil::after { width: 17%; top: 18%; right: 15%; }
-  .home-page + .dev-dock { right: 50%; transform: translateX(50%); --dev-size: 0px; }
-  .home-page + .dev-dock .dev-launcher { display: none; }
-  .home-page + .dev-dock .dev-panel {
-    right: 50%;
-    transform: translateX(50%);
-    --panel-gap: max(.25rem, calc(4.7rem - var(--dev-keyboard, 0px)));
-    bottom: var(--panel-gap);
-    max-height: min(29rem, calc(var(--dev-view-height, 100dvh) - var(--panel-gap) - 2rem));
-  }
-  .landing-intro:has(.hero-tour[aria-expanded="true"]) > :not(.hero-eyes) { visibility: hidden; }
 
   @media (max-height: 34rem) {
     .landing { padding-block: .3rem calc(var(--dock-edge) + 4.25rem); }
@@ -413,10 +386,8 @@ html, body {
       from { transform: translate(-4%, 4%); }
       to { transform: translate(4%, -4%); }
     }
-    .hero-pair { position: relative; }
-    .hero-eye { animation: tour-blink 8.7s infinite; }
-    .hero-tour[aria-expanded="true"] + .hero-pair { animation: dev-hop .42s ease-out; }
-    @keyframes tour-blink {
+    .hero-eye { animation: hero-blink 8.7s infinite; }
+    @keyframes hero-blink {
       0%, 32%, 35%, 79%, 82%, 100% { scale: 1 1; }
       33.5%, 80.5% { scale: 1 .06; }
     }
