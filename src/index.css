@@ -30,8 +30,33 @@ html, body {
   background: color-mix(in srgb, var(--page-ink) 25%, transparent);
 }
 
+@media (forced-colors: none) and (hover: hover) and (pointer: fine) {
+  html {
+    --scroll-track: color-mix(in srgb, var(--page-ink) 5%, var(--page-bg));
+    --scroll-thumb: color-mix(in srgb, var(--page-ink) 58%, var(--page-bg));
+  }
 
+  /* Standard scrollbar colors override custom thumb shapes in Chromium. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+  }
 
+  html::-webkit-scrollbar { width: 14px; height: 14px; }
+  html::-webkit-scrollbar-track { background: var(--scroll-track); }
+  html::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    border-width: 3px;
+    background-color: var(--page-muted);
+  }
+  html::-webkit-scrollbar-thumb:active { background-color: var(--page-ink); }
+}
 
 .portrait-comparison {
   position: relative;

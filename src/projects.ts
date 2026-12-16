@@ -29,11 +29,11 @@ export const PROJECTS = [
   },
   {
     title: 'Diwar Kagaz',
-    imageAlt: 'Diwar Kagaz wallpaper gallery with a sunset, mountain peaks, a neon car, and a red sun',
+    imageAlt: 'Diwar Kagaz gallery showing ASCII hands, a snowy road, and ocean wallpapers',
     src: '/projects/diwar-kagaz.webp',
-    aspect: 640 / 716,
+    aspect: 1080 / 1012,
     description: 'Preview and download live and static wallpapers for your phone or desktop.',
-    link: 'https://diwar-kagaz.vercel.app/',
+    link: 'https://walls.divyanshverma.in/',
     action: 'Browse wallpapers',
   },
 ];
