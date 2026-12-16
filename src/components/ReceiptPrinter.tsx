@@ -66,6 +66,8 @@ function turn(px: number, py: number, angle: number) {
 }
 
 function ContactSlip({ linksActive }: { linksActive: boolean }) {
+  const linkStart = useRef({ x: 0, y: 0 });
+
   return (
     <div className="receipt-content">
       <h2>Divyansh Verma</h2>
@@ -78,8 +80,19 @@ function ContactSlip({ linksActive }: { linksActive: boolean }) {
         {socialProfiles.map(({ label, href, handle }) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd><a href={href} target="_blank" rel="noopener noreferrer" tabIndex={linksActive ? 0 : -1}
-              aria-label={`Divyansh Verma on ${label}`}>{handle}</a></dd>
+            <dd>
+              <a href={href} draggable={false} target="_blank" rel="noopener noreferrer" tabIndex={linksActive ? 0 : -1}
+                aria-label={`Divyansh Verma on ${label}`}
+                onPointerDown={event => { linkStart.current = { x: event.clientX, y: event.clientY }; }}
+                onClick={event => {
+                  // A drag ending inside a handle can also dispatch a click.
+                  const { x, y } = linkStart.current;
+                  const dragged = Math.hypot(event.clientX - x, event.clientY - y) > 3;
+                  if (event.detail && dragged && window.getSelection()?.toString()) event.preventDefault();
+                }}>
+                {handle}
+              </a>
+            </dd>
           </div>
         ))}
       </dl>
@@ -464,8 +477,10 @@ export default function ReceiptPrinter() {
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const s = sim.current;
+    const target = event.target as Element;
     if (
-      (event.target as Element).closest("a") ||
+      target.closest("a") ||
+      (event.pointerType === "mouse" && target.closest("dd, .receipt-domain")) ||
       s.phase !== "hanging" ||
       (event.pointerType === "mouse" && event.button !== 0)
     ) {

@@ -13,9 +13,9 @@ export function PortraitComparison({ original, print, aspect }: { original: stri
 
   return (
     <div className="portrait-comparison" style={{ '--portrait-aspect': aspect } as CSSProperties}>
-      <img src={print} srcSet={previewSources(print)} sizes={previewSizes} alt="Portraitify’s lilac halftone print" loading="eager" />
+      <img src={print} srcSet={previewSources(print)} sizes={previewSizes} alt="Portraitify’s lilac halftone print" loading="eager" draggable={false} />
       <div className="comparison-original" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        <img src={original} srcSet={previewSources(original)} sizes={previewSizes} alt="Original portrait" loading="eager" />
+        <img src={original} srcSet={previewSources(original)} sizes={previewSizes} alt="Original portrait" loading="eager" draggable={false} />
         <span>Original</span>
       </div>
       <div className="comparison-print-label" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>

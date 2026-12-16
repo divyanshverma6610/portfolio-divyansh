@@ -30,6 +30,14 @@ html, body {
   background: color-mix(in srgb, var(--page-ink) 25%, transparent);
 }
 
+/* Keep the interface out of selections while leaving project descriptions and receipts copyable. */
+.site-header, .landing, .contact-intro, .printer-housing,
+.case-header, .case-copy h2, .case-demo, .case-mount,
+button, .glass-button, img {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 @media (forced-colors: none) and (hover: hover) and (pointer: fine) {
   html {
     --scroll-track: color-mix(in srgb, var(--page-ink) 5%, var(--page-bg));
@@ -149,7 +157,7 @@ html, body {
 .landing-intro { width: 100%; }
 .hero-location { color: var(--page-muted); font-size: clamp(.9rem, 1.5vw, 1.12rem); }
 .landing h1 { font-size: clamp(3.1rem, 9.8vw, 10rem); font-weight: 600; line-height: 1.06; letter-spacing: -.075em; margin: .7rem auto 1.7rem; }
-.hero-repel { display: inline-flex; vertical-align: bottom; white-space: pre; cursor: default; user-select: none; touch-action: pan-y pinch-zoom; }
+.hero-repel { display: inline-flex; vertical-align: bottom; white-space: pre; cursor: default; touch-action: pan-y pinch-zoom; }
 .hero-letter { display: inline-block; pointer-events: none; transition: transform .28s cubic-bezier(.18, .72, .25, 1.08); }
 @media (prefers-reduced-motion: reduce) {
   .hero-letter { transform: none !important; transition: none; }
@@ -266,7 +274,15 @@ html, body {
 .receipt-content dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-block: .23rem; }
 .receipt-content dt { color: #535353; }
 .receipt-content dd { text-align: right; min-width: 0; overflow-wrap: anywhere; }
-.receipt-content a { text-decoration: underline; text-underline-offset: .16em; padding-block: .28rem; cursor: pointer; }
+.receipt-details dd, .receipt-domain { cursor: text; }
+.receipt-content a {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  padding-block: .28rem;
+  cursor: pointer;
+  -webkit-user-select: text;
+  user-select: text;
+}
 .receipt-content a:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
 .receipt-barcode { display: flex; justify-content: center; gap: 1px; height: 1.9rem; margin: 1.15rem auto .4rem; }
 .receipt-barcode span:nth-child(odd) { background: #202020; }

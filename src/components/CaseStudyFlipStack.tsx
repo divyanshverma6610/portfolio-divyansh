@@ -26,7 +26,7 @@ function CaseSheet({ project, index, total, page, stacked, active, reveal }: {
         <div className="case-copy">
           <h2>{project.title}</h2>
           <p>{project.description}</p>
-          <a className="case-demo" href={project.link} target="_blank" rel="noopener noreferrer">
+          <a className="case-demo" href={project.link} target="_blank" rel="noopener noreferrer" draggable={false}>
             {project.action}<ArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>

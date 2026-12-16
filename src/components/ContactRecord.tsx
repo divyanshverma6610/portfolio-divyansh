@@ -39,7 +39,7 @@ export default function ContactRecord() {
       <button type="button" className="record-switch" onClick={toggle}>
         <span className="record-deck" aria-hidden="true">
           <span className="record-disc">
-            <img className="record-artwork" src={track.cover} alt="" width="544" height="544" />
+            <img className="record-artwork" src={track.cover} alt="" width="544" height="544" draggable={false} />
             <span className="record-hub" />
           </span>
           <span className="record-arm" />

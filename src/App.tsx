@@ -10,15 +10,15 @@ import { sections, type Page } from './pages';
 function Header({ page }: { page: Page }) {
   return (
     <header className="site-header">
-      <a className="brand-lockup" href="/" aria-label="Divyansh Verma, home">
+      <a className="brand-lockup" href="/" aria-label="Divyansh Verma, home" draggable={false}>
         <svg viewBox="0 0 54 46" fill="none" aria-hidden="true">
           <path d="M6 36C15 29 24 15 30 5C24 15 18 28 16 38C29 38 47 27 48 17C49 6 27 7 10 19M9 39C22 33 35 31 44 32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         </svg><span>Divyansh.</span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="/" aria-current={page === 'home' ? 'page' : undefined}><House size={15} aria-hidden="true" />Home</a>
+        <a href="/" draggable={false} aria-current={page === 'home' ? 'page' : undefined}><House size={15} aria-hidden="true" />Home</a>
         {sections.map(({ id, label }) => (
-          <a key={id} href={'/' + id} aria-current={page === id ? 'page' : undefined}>{id === 'projects' ? <Layers size={15} aria-hidden="true" /> : <Mail size={15} aria-hidden="true" />}{label}</a>
+          <a key={id} href={'/' + id} draggable={false} aria-current={page === id ? 'page' : undefined}>{id === 'projects' ? <Layers size={15} aria-hidden="true" /> : <Mail size={15} aria-hidden="true" />}{label}</a>
         ))}
       </nav>
       <SwitchButton />
@@ -37,7 +37,7 @@ function Hero() {
         <p className="hero-subtitle">Web developer in Mathura</p>
         <div className="hero-actions">
           <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
-          <a className="glass-button landing-projects" href="/projects">View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a className="glass-button landing-projects" href="/projects" draggable={false}>View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
     </main>
