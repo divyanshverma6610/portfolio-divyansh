@@ -141,7 +141,7 @@ html, body {
 .home-page { display: flex; flex-direction: column; }
 .home-page .topo-surface { opacity: .18; }
 .landing {
-  position: relative; flex: 1; isolation: isolate; overflow: hidden;
+  position: relative; flex: 1; isolation: isolate; overflow: clip;
   display: grid; place-items: center; text-align: center;
   --eye-size: clamp(7.5rem, min(17vw, 26svh), 15rem);
   padding: clamp(1.5rem, 5svh, 4rem) var(--page-gutter) calc(var(--eye-size) * .64 + 2.5rem);
@@ -161,6 +161,15 @@ html, body {
 .landing .landing-projects::before { display: none; }
 .landing .landing-projects:hover { opacity: .82; }
 .hero-eyes { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 39%); display: flex; gap: clamp(.5rem,2.6vw,2rem); pointer-events: none; }
+.hero-eye-button {
+  display: grid;
+  appearance: none;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-eye-button:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 5px; }
 .hero-subtitle { display: none; }
 .hero-eye { position: relative; display: grid; place-items: center; width: var(--eye-size); aspect-ratio: 1; border: 2px solid #131315; border-radius: 50%; background: #fafafa; }
 .hero-pupil { width: 58%; aspect-ratio: 1; border-radius: 50%; background: #121216; position: relative; }

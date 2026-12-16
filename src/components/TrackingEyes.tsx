@@ -1,5 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { mobileHome } from '../utils/mobileHome';
+
+function blink({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+  // Keep the button stationary so it stays clickable throughout the blink.
+  const eye = currentTarget.firstElementChild!;
+  const open = { scale: '1 1' };
+  const closed = { scale: '1 .06' };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    eye.animate([closed, closed], 100);
+    return;
+  }
+  eye.animate([
+    { ...open, easing: 'ease-in' },
+    { ...closed, offset: .36 },
+    { ...closed, offset: .48, easing: 'ease-out' },
+    open,
+  ], 270);
+}
 
 export function TrackingEyes() {
   const pair = useRef<HTMLDivElement>(null);
@@ -91,9 +108,12 @@ export function TrackingEyes() {
   }, []);
 
   return (
-    <div className="hero-eyes" ref={pair} aria-hidden="true">
-      <span className="hero-eye"><span className="hero-pupil" /></span>
-      <span className="hero-eye"><span className="hero-pupil" /></span>
+    <div className="hero-eyes" ref={pair}>
+      {['left', 'right'].map(side => (
+        <button key={side} className="hero-eye-button" type="button" aria-label={`Blink ${side} eye`} onClick={blink}>
+          <span className="hero-eye"><span className="hero-pupil" /></span>
+        </button>
+      ))}
     </div>
   );
 }
