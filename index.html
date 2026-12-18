@@ -1,112 +1,31 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080808" />
     <!--portfolio-head-->
-    <script>
-      // Apply the saved palette before the loader or the page can paint.
-      try {
-        document.documentElement.classList.toggle('dark', localStorage.getItem('portfolio-theme') !== 'light');
-      } catch { /* Dark is the default when storage is unavailable. */ }
-    </script>
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-    <!--page-preload-->
     <!--startup-style-->
+    <script>
+      const root = document.documentElement;
+      const start = performance.now();
+      root.classList.add('loading');
+      function reveal() {
+        root.classList.remove('loading');
+        setTimeout(() => document.getElementById('portfolio-startup')?.remove(), 450);
+      }
+      document.addEventListener('portfolio-page-ready', () => {
+        const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1050;
+        setTimeout(reveal, Math.max(0, duration - (performance.now() - start)));
+      }, { once: true });
+      // Never leave the loader over the prerendered site on a failed connection.
+      setTimeout(() => { if (root.classList.contains('loading')) reveal() }, 4000);
+    </script>
   </head>
   <body>
     <!--startup-loader-->
-    <svg id="page-scribble" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-      <path pathLength="1" stroke-dasharray="1 1" stroke-linecap="round" stroke-linejoin="round" fill="none"
-        d="M -190 96
-           C 38 123 613 -60 904 3
-           C 988 22 955 40 853 64
-           C 573 124 316 329 104 360
-           C -47 382 -32 464 104 401
-           C 296 316 675 163 957 211
-           C 1020 222 979 250 872 288
-           C 695 351 305 579 114 644
-           C 21 675 54 741 153 691
-           C 427 555 767 471 937 493
-           C 1030 506 995 559 870 585
-           C 583 645 325 913 70 983
-           C -69 1021 -21 1080 105 1030
-           C 289 957 720 753 931 804
-           C 1033 829 1016 862 913 890
-           C 634 965 211 1126 -158 1234" />
-    </svg>
-    <script>
-      (() => {
-        // Preserve bookmarks from the original one-page portfolio.
-        function openBookmarkedSection() {
-          const section = location.hash.slice(1);
-          if (location.pathname === '/' && section === 'education') {
-            history.replaceState(null, '', '/' + location.search);
-          }
-          if (location.pathname === '/' && ['projects', 'contact'].includes(section)) {
-            location.replace('/' + section + location.search);
-            return true;
-          }
-          return false;
-        }
-        if (openBookmarkedSection()) return;
-        window.addEventListener('hashchange', openBookmarkedSection);
-        const loader = document.getElementById('portfolio-startup');
-        const scribble = document.getElementById('page-scribble');
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const navigation = performance.getEntriesByType('navigation')[0];
-        let incoming = navigation?.type === 'back_forward';
-        try {
-          const target = sessionStorage.getItem('portfolio-scribble');
-          sessionStorage.removeItem('portfolio-scribble');
-          incoming ||= navigation?.type !== 'reload' && target === (location.pathname.replace(/\/$/, '') || '/');
-        } catch { /* The standard loader also works without storage. */ }
-        if (incoming && !reduced.matches) loader.setAttribute('data-scribble', '');
-        loader.showModal();
-        // Show the prerendered page automatically if an image or module stalls.
-        const fallback = setTimeout(dismiss, incoming ? 1500 : 4000);
-        scribble.addEventListener('animationend', event => {
-          if (event.animationName === 'scribble-reveal' && scribble.dataset.phase === 'reveal') {
-            delete scribble.dataset.phase;
-          }
-        });
-
-        function dismiss() {
-          if (!loader.isConnected) return;
-          clearTimeout(fallback);
-          loader.remove();
-          if (loader.hasAttribute('data-scribble') && !reduced.matches) {
-            scribble.dataset.phase = 'reveal';
-          } else if (!reduced.matches) {
-            document.getElementById('root')?.animate?.([{ opacity: 0 }, { opacity: 1 }],
-              { duration: 220, easing: 'ease-out' });
-          }
-          document.removeEventListener('error', onScriptError, true);
-          document.removeEventListener('portfolio-page-ready', dismiss);
-        }
-        function onScriptError(event) {
-          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') dismiss();
-        }
-        document.addEventListener('error', onScriptError, true);
-        // Each view decides when it is usable. Fonts and background media can finish later.
-        document.addEventListener('portfolio-page-ready', dismiss, { once: true });
-      })();
-    </script>
     <!--app-styles-->
     <div id="root"></div>
-    <audio id="control-click" src="/sounds/navigation-click.wav" preload="auto" hidden></audio>
-    <script>
-      // Capture activation before chat replies remove the button.
-      const controlClick = document.getElementById('control-click');
-      controlClick.volume = .55;
-      document.addEventListener('click', event => {
-        if (event.button !== 0 || !(event.target instanceof Element)) return;
-        const control = event.target.closest('button, a[href], [role="button"], input[type="button"], input[type="submit"], input[type="reset"]');
-        if (!control || control.matches(':disabled, [aria-disabled="true"]') || control.closest('[data-silent-controls]')) return;
-        controlClick.currentTime = 0;
-        controlClick.play().catch(() => {});
-      }, { capture: true });
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

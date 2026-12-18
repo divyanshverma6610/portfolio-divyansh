@@ -1,22 +1,12 @@
-import { StrictMode } from "react";
-import { createRoot, hydrateRoot } from "react-dom/client";
-import "./index.css";
-import { loadApp } from "./App";
-import { installPageTransitions } from "./pageTransitions";
-import { pageForPath } from "./pages";
+import { StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import '@fontsource/fragment-mono/latin-400.css';
+import '@fontsource-variable/archivo/wdth.css';
+import 'lenis/dist/lenis.css';
+import './index.css';
+import App from './App';
 
-const root = document.getElementById("root")!;
-installPageTransitions();
-
-loadApp(pageForPath(window.location.pathname)).then(view => {
-  const app = <StrictMode>{view}</StrictMode>;
-  if (root.hasChildNodes()) {
-    hydrateRoot(root, app);
-  } else {
-    createRoot(root).render(app);
-  }
-}).catch(error => {
-  // Leave prerendered content and navigation available if a page chunk fails.
-  document.dispatchEvent(new Event('portfolio-page-ready'));
-  console.error(error);
-});
+const root = document.getElementById('root')!;
+const app = <StrictMode><App /></StrictMode>;
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);

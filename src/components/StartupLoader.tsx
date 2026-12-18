@@ -1,14 +1,13 @@
-const rings = ['outer', 'primary', 'counter', 'accent'] as const;
-
 export function StartupLoader() {
   return (
-    <dialog id="portfolio-startup" aria-label="Loading portfolio">
-      <div className="startup-indicator">
-        <div className="startup-orbit" aria-hidden="true">
-          {rings.map(ring => <span key={ring} className={`startup-ring startup-ring-${ring}`} />)}
-        </div>
-        <output aria-live="polite">Loading portfolio…</output>
+    <div id="portfolio-startup" role="status" aria-label="Loading portfolio">
+      <div aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} style={{ transform: 'rotate(' + i * 30 + 'deg)' }}>
+            <i style={{ animationDelay: i * 60 + 'ms' }} />
+          </span>
+        ))}
       </div>
-    </dialog>
+    </div>
   );
 }

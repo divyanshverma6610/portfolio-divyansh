@@ -1,139 +1,21 @@
-/* Inlined in the document head so the first paint uses the selected palette. */
-:root {
-  color-scheme: light;
-  --page-bg: #fff;
-  --page-ink: #151515;
-  --page-copy: #303030;
-  --page-muted: #484848;
-  --page-rule: rgb(0 0 0 / 20%);
-  background-color: var(--page-bg);
-}
-:root.dark {
-  color-scheme: dark;
-  --page-bg: #000;
-  --page-ink: #fafafa;
-  --page-copy: #e6e6e6;
-  --page-muted: #dcdcdc;
-  --page-rule: rgb(255 255 255 / 20%);
-}
-
+html { background: #080808; color: #f2f2ef; color-scheme: dark; }
+html.loading { overflow: hidden; }
 #portfolio-startup {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: var(--page-bg);
-  color: var(--page-ink);
-  font-family: Chillax, system-ui, sans-serif;
+  position: fixed; inset: 0; z-index: 100; background: #000;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .42s ease-out, visibility 0s .42s;
+  display: grid; place-items: center;
 }
-#portfolio-startup[open] { display: grid; place-items: center; }
-#portfolio-startup::backdrop { background: var(--page-bg); }
-
-/* The next document starts with the same ink that covered the previous page. */
-#portfolio-startup[data-scribble],
-#portfolio-startup[data-scribble]::backdrop {
-  background: var(--page-ink);
-  color: var(--page-bg);
+.loading #portfolio-startup { visibility: visible; opacity: 1; transition: none; pointer-events: auto; }
+#portfolio-startup div { width: min(34vmin,260px); aspect-ratio: 1; position: relative; }
+#portfolio-startup span { position: absolute; inset: 0; }
+#portfolio-startup i {
+  display: block; width: 14px; height: 14px; margin: -7px auto 0; background: currentColor;
+  clip-path: polygon(50% 0,62% 33%,98% 35%,70% 57%,79% 91%,50% 71%,21% 91%,30% 57%,2% 35%,38% 33%);
+  animation: kindle .45s cubic-bezier(.22,1,.36,1) backwards;
 }
-#portfolio-startup[data-scribble] .startup-indicator { animation-delay: .5s; }
-#page-scribble {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  stroke: var(--page-ink);
-  display: none;
-}
-#page-scribble[data-phase] { display: block; }
-/* Keep both halves in the initial HTML so a slow app bundle can't delay the reveal. */
-#page-scribble[data-phase] path {
-  animation: scribble-cover 480ms cubic-bezier(.28,.2,.68,.84) both;
-}
-#page-scribble[data-phase="reveal"] path { animation-name: scribble-reveal; }
-@keyframes scribble-cover {
-  from { stroke-dashoffset: 1; stroke-width: 112px; }
-  68% { stroke-dashoffset: .32; stroke-width: 136px; }
-  to { stroke-dashoffset: 0; stroke-width: 360px; }
-}
-@keyframes scribble-reveal {
-  from { stroke-dashoffset: 2; stroke-width: 360px; }
-  32% { stroke-dashoffset: 1.68; stroke-width: 136px; }
-  to { stroke-dashoffset: 1; stroke-width: 112px; }
-}
+@keyframes kindle { from { opacity: 0; transform: scale(.35) rotate(-35deg); } }
 @media (prefers-reduced-motion: reduce) {
-  #page-scribble[data-phase] { display: none; }
-}
-@media (orientation: portrait) {
-  #page-scribble path { transform-origin: center; transform: rotate(90deg); }
-}
-
-.startup-indicator {
-  display: grid;
-  justify-items: center;
-  gap: 2rem;
-  padding: 2rem;
-}
-.startup-orbit { position: relative; width: 8rem; height: 8rem; }
-.startup-indicator output {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -.02em;
-  opacity: .9;
-  text-align: center;
-}
-.startup-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--arc);
-  -webkit-mask: radial-gradient(circle at center, var(--band));
-  mask: radial-gradient(circle at center, var(--band));
-  opacity: var(--opacity);
-  animation: startup-orbit var(--period) linear infinite;
-}
-.startup-ring-outer {
-  --arc: conic-gradient(from 0deg, transparent 0deg, currentColor 90deg, transparent 180deg);
-  --band: transparent 35%, black 37%, black 39%, transparent 41%;
-  --opacity: .8;
-  --period: 3s;
-}
-.startup-ring-primary {
-  --arc: conic-gradient(from 0deg, transparent 0deg, currentColor 120deg, color-mix(in srgb, currentColor 50%, transparent) 240deg, transparent 360deg);
-  --band: transparent 42%, black 44%, black 48%, transparent 50%;
-  --opacity: .9;
-  --period: 1.2s;
-}
-.startup-ring-counter {
-  --arc: conic-gradient(from 180deg, transparent 0deg, color-mix(in srgb, currentColor 60%, transparent) 45deg, transparent 90deg);
-  --band: transparent 52%, black 54%, black 56%, transparent 58%;
-  --opacity: .35;
-  --period: 4s;
-  animation-direction: reverse;
-}
-.startup-ring-accent {
-  --arc: conic-gradient(from 270deg, transparent 0deg, color-mix(in srgb, currentColor 40%, transparent) 20deg, transparent 40deg);
-  --band: transparent 61%, black 62%, black 63%, transparent 64%;
-  --opacity: .5;
-  --period: 3.5s;
-}
-@keyframes startup-orbit { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) {
-  .startup-ring { animation-name: startup-breathe; animation-timing-function: ease-in-out; }
-}
-@keyframes startup-breathe { 50% { opacity: calc(var(--opacity) * .5); } }
-
-/* Avoid flashing the indicator between pages that are already cached. */
-@media (prefers-reduced-motion: no-preference) {
-  .startup-indicator { animation: show-startup .15s .25s backwards; }
-  @keyframes show-startup { from { opacity: 0; } to { opacity: 1; } }
+  #portfolio-startup i { animation: none; }
+  #portfolio-startup { transition: none; }
 }

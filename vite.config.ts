@@ -21,9 +21,7 @@ function startupShell(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html) {
-        const css = ["StartupLoader.css", "ActionButton.css"]
-          .map(file => readFileSync(path.join(__dirname, "src/components", file), "utf8"))
-          .join("\n");
+        const css = readFileSync(path.join(__dirname, "src/components/StartupLoader.css"), "utf8");
         const markup = renderToStaticMarkup(createElement(StartupLoader));
         const stylesheets: string[] = [];
         const shell = html.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/g, tag => {
@@ -56,6 +54,15 @@ function prerenderPages(): Plugin {
         return withHead(html, page);
       }
     },
+    // Serve the same section metadata on extensionless preview URLs as in production.
+    configurePreviewServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const id = pageForPath(url.pathname);
+        if (id !== "home") request.url = "/" + id + "/index.html" + url.search;
+        next();
+      });
+    },
     configureServer(server) {
       server.middlewares.use("/sitemap.xml", (_request, response) => {
         response.setHeader("Content-Type", "application/xml; charset=utf-8");
@@ -77,14 +84,11 @@ function prerenderPages(): Plugin {
         appType: "custom",
       });
       try {
-        const { loadApp } = await server.ssrLoadModule("/src/App.tsx");
+        const { default: App } = await server.ssrLoadModule("/src/App.tsx");
+        const content = renderToString(createElement(App));
         for (const page of portfolioPages) {
-          const view = await loadApp(page.id);
-          const route = Object.values(bundle).find(chunk => chunk.type === "chunk"
-            && chunk.isDynamicEntry && chunk.name.toLowerCase() === page.id);
           const html = withHead(template, page)
-            .replace("<!--page-preload-->", () => route ? `<link rel="modulepreload" href="/${route.fileName}" />` : "")
-            .replace('<div id="root"></div>', () => '<div id="root">' + renderToString(view) + '</div>');
+            .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>');
           if (page.id === "home") entry.source = html;
           else this.emitFile({ type: "asset", fileName: `${page.id}/index.html`, source: html });
         }

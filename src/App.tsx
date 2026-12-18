@@ -1,75 +1,249 @@
-import { useEffect, type ReactNode } from 'react';
-import { TrackingEyes } from './components/TrackingEyes';
-import { TextRepel } from './components/ui/text-repel';
-import { ArrowUpRight, CodeXml, House, Layers, Mail } from 'lucide-react';
-import TopoBackground from './components/TopoBackground';
-import SwitchButton from './components/SwitchButton';
-import { mobileHome } from './utils/mobileHome';
-import { sections, type Page } from './pages';
+import Lenis from 'lenis';
+import { useEffect, useRef, useState } from 'react';
+import { Atmosphere } from './components/Atmosphere';
+import { Scramble, StarCursor } from './components/StarCursor';
+import { Signature } from './components/Signature';
+import { ProjectRecord } from './components/ProjectRecord';
+import { pageForPath, sections, socialProfiles } from './pages';
+import { PROJECTS } from './projects';
 
-function Header({ page }: { page: Page }) {
-  return (
-    <header className="site-header">
-      <a className="brand-lockup" href="/" aria-label="Divyansh Verma, home" draggable={false}>
-        <svg viewBox="0 0 54 46" fill="none" aria-hidden="true">
-          <path d="M6 36C15 29 24 15 30 5C24 15 18 28 16 38C29 38 47 27 48 17C49 6 27 7 10 19M9 39C22 33 35 31 44 32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg><span>Divyansh.</span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="/" draggable={false} aria-current={page === 'home' ? 'page' : undefined}><House size={15} aria-hidden="true" />Home</a>
-        {sections.map(({ id, label }) => (
-          <a key={id} href={'/' + id} draggable={false} aria-current={page === id ? 'page' : undefined}>{id === 'projects' ? <Layers size={15} aria-hidden="true" /> : <Mail size={15} aria-hidden="true" />}{label}</a>
-        ))}
-      </nav>
-      <SwitchButton />
-    </header>
-  );
-}
+const [linkedIn, gitHub] = socialProfiles;
+const menuItems = [
+  { id: 'home', label: 'Home', detail: 'Divyansh Verma' },
+  { ...sections[0], detail: 'Selected work' },
+  { ...sections[1], detail: 'Get in touch' },
+];
 
-function Hero() {
-  const heading = 'I’m Divyansh';
-  return (
-    <main id="about" className="landing">
-      <div className="landing-intro">
-        <TrackingEyes />
-        <p className="hero-location">Hello from Mathura</p>
-        <h1 aria-label={heading}><TextRepel text={heading} /></h1>
-        <p className="hero-subtitle">Web developer in Mathura</p>
-        <div className="hero-actions">
-          <span className="hero-role"><CodeXml size={17} aria-hidden="true" />Web developer</span>
-          <a className="glass-button landing-projects" href="/projects" draggable={false}>View projects <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </div>
-      </div>
-    </main>
-  );
-}
+export default function App() {
+  const engine = useRef<Lenis | null>(null);
+  const player = useRef<HTMLAudioElement>(null);
+  const sound = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
+  const context = useRef<AudioContext | null>(null);
+  const meter = useRef<AnalyserNode | null>(null);
+  const shortcuts = useRef<HTMLDialogElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [invited, setInvited] = useState(true);
+  const [active, setActive] = useState('home');
+  const [open, setOpen] = useState(false);
+  const [dial, setDial] = useState(1);
+  const drag = useRef(0);
 
-function App({ page, children }: { page: Page; children: ReactNode }) {
-  useEffect(() => {
-    // The case studies signal readiness once their images and layout are ready.
-    if (page !== 'projects') document.dispatchEvent(new Event('portfolio-page-ready'));
-  }, [page]);
-
-  return children;
-}
-
-// Prerender and hydrate the same view, downloading only the selected page's effects.
-export async function loadApp(page: Page) {
-  const header = <Header page={page} />;
-  if (page === 'contact') {
-    const { default: Contact } = await import('./views/Contact');
-    return <App page={page}><Contact>{header}</Contact></App>;
+  function scroll(y: number, immediate = false) {
+    if (engine.current) engine.current.scrollTo(y, { immediate, force: true });
+    else window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  function jump(id: string, immediate = false) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const move = () => {
+      target.focus({ preventScroll: true });
+      scroll(target.offsetTop, immediate);
+    };
+    if (menu.current?.getAttribute('aria-expanded') === 'true') {
+      // Re-enable scrolling first. Starting Lenis resets an existing scroll animation.
+      engine.current?.start();
+      setOpen(false);
+      requestAnimationFrame(move);
+    } else move();
+  }
+  function navigate(id: string) {
+    if (location.hash !== '#' + id) history.pushState(null, '', '/#' + id);
+    jump(id);
+  }
+  function toggleSound() {
+    const audio = player.current!;
+    setInvited(false);
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    if (!context.current && window.AudioContext) {
+      try {
+        const audioCtx = new AudioContext();
+        context.current = audioCtx;
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        audioCtx.createMediaElementSource(audio).connect(analyser).connect(audioCtx.destination);
+        meter.current = analyser;
+      } catch { /* A plain media element also works without audio analysis. */ }
+    }
+    context.current?.resume().catch(() => {});
+    audio.volume = .45;
+    audio.play().catch(() => { setPlaying(false); setInvited(true); });
   }
 
-  const projects = page === 'projects';
-  const View = projects ? (await import('./views/Projects')).default : Hero;
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function configure() {
+      engine.current?.destroy();
+      engine.current = reduced.matches ? null : new Lenis({ autoRaf: true, lerp: .11, smoothWheel: true });
+    }
+    function restore(event?: PopStateEvent) {
+      const hash = location.hash.slice(1);
+      const id = menuItems.some(item => item.id === hash) ? hash : pageForPath(location.pathname);
+      if (event || id !== 'home' || hash) jump(id, true);
+    }
+    const projects = document.getElementById('projects')!;
+    const contact = document.getElementById('contact')!;
+    const observe = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      }
+    }, { rootMargin: '-42% 0px -42% 0px' });
+    [document.getElementById('home')!, projects, contact].forEach(el => observe.observe(el));
+    const reveal = new IntersectionObserver(entries => {
+      contact.classList.toggle('entered', entries[0].isIntersecting);
+    }, { threshold: .07 });
+    reveal.observe(contact);
+    configure();
+    document.documentElement.classList.add('enhanced');
+    restore();
+    reduced.addEventListener('change', configure);
+    window.addEventListener('popstate', restore);
+    const ready = requestAnimationFrame(() => document.dispatchEvent(new Event('portfolio-page-ready')));
+    return () => {
+      cancelAnimationFrame(ready);
+      engine.current?.destroy();
+      context.current?.close();
+      observe.disconnect();
+      reveal.disconnect();
+      reduced.removeEventListener('change', configure);
+      window.removeEventListener('popstate', restore);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.prompt = invited ? 'sound' : 'scroll';
+    document.dispatchEvent(new Event('promptchange'));
+  }, [invited]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', open);
+    if (open) engine.current?.stop();
+    else engine.current?.start();
+    const compact = matchMedia('(hover:none), (pointer:coarse), (max-width:600px)');
+    const closeOnResize = () => { if (!compact.matches) setOpen(false); };
+    compact.addEventListener('change', closeOnResize);
+    function keys(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || shortcuts.current?.open) return;
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        menu.current?.focus();
+      }
+      if (open) return;
+      if (event.key === '?') shortcuts.current?.showModal();
+      if (event.key.toLowerCase() === 'm') sound.current?.click();
+      if (event.key === '1') navigate('projects');
+      if (event.key === '2') navigate('contact');
+      if (event.key === '0') navigate('home');
+      if (active === 'projects' && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+        && !event.defaultPrevented) {
+        const direction = event.key === 'ArrowLeft' ? 'Previous' : 'Next';
+        document.querySelector<HTMLButtonElement>('[aria-label="' + direction + ' project"]')?.click();
+      }
+    }
+    window.addEventListener('keydown', keys);
+    return () => {
+      window.removeEventListener('keydown', keys);
+      compact.removeEventListener('change', closeOnResize);
+    };
+  }, [open, active]);
+
   return (
-    <App page={page}>
-      <TopoBackground labels={!projects} panQuery={projects ? undefined : mobileHome}
-        className={projects ? 'portfolio-shell section-page projects-page' : 'portfolio-shell home-page'}>
-        {header}
-        <View />
-      </TopoBackground>
-    </App>
+    <>
+      <a className="skip" href="#projects" onClick={e => { e.preventDefault(); navigate('projects'); }}>Skip to projects</a>
+      <Atmosphere meter={meter} />
+      <div className="grain" aria-hidden="true" />
+      <audio src="/music/boom-shaka.mp3" preload="none" ref={player} loop
+        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <header className={'topbar' + (active === 'home' ? '' : ' over-content')}>
+        <button className="sound" type="button" ref={sound} onClick={toggleSound}
+          aria-pressed={playing} aria-label="Sound, Boom Shaka by KR$NA">
+          <span aria-hidden="true" className="equalizer"><i/><i/><i/><i/><i/></span>
+          Sound {playing ? 'on' : 'off'}
+        </button>
+        <nav className="desktop-nav" aria-label="Main">
+          {sections.map(({ id, label }, i) => (
+            <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
+              onClick={e => { e.preventDefault(); navigate(id); }}>
+              <span className="muted">0{i+1}</span> <Scramble text={label}/>
+            </a>
+          ))}
+        </nav>
+        <button type="button" className="menu-trigger" ref={menu} aria-expanded={open} aria-controls="dial"
+          onClick={() => { setDial(active === 'contact' ? 2 : 1); setOpen(!open); }}>
+          <span aria-hidden="true"/>{open ? 'Close' : 'Menu'}
+        </button>
+        <nav id="dial" aria-label="Section menu" hidden={!open}
+          onTouchStart={e => { drag.current = e.touches[0].clientY; }}
+          onTouchMove={e => {
+            const delta = drag.current - e.touches[0].clientY;
+            if (Math.abs(delta) > 52) {
+              setDial(last => Math.max(0, Math.min(2, last + Math.sign(delta))));
+              drag.current = e.touches[0].clientY;
+            }
+          }}>
+          <div className="arc">
+            {menuItems.map(({ id, label, detail }, i) => (
+              <a key={id} href={'#' + id} className={dial === i ? 'chosen' : ''}
+                style={{ transform: 'rotate(' + ((i - dial) * 17) + 'deg)' }}
+                onFocus={() => setDial(i)} onClick={e => { e.preventDefault(); navigate(id); }}>
+                <span className="dial-number">0{i}</span>
+                <span>{label}<br/><span className="muted">{detail}</span></span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      </header>
+
+      <main inert={open}>
+        <section id="home" className="intro" tabIndex={-1}>
+          <button className="listen" aria-label={invited ? 'Turn the sound on' : 'Scroll to projects'}
+            onClick={() => invited ? toggleSound() : navigate('projects')}>
+            <span>{invited ? 'Tap to turn the sound on' : 'Scroll ↓'}</span>
+          </button>
+          <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
+        </section>
+        <ProjectRecord scroll={scroll} />
+      </main>
+
+      <footer id="contact" tabIndex={-1} inert={open}>
+        <h2 className="sr-only">Contact Divyansh Verma</h2>
+        <div className="credits">
+          <p>I’m Divyansh Verma, a web developer based in Mathura, India. I build tools for making things on the web, from drawing a single tile on a shared canvas to turning a portrait into a halftone print.</p>
+          <div className="connect">
+            <p>For project inquiries <a href={linkedIn.href} target="_blank" rel="noreferrer" className="underlined"><Scramble text="message me on LinkedIn"/> ↗</a></p>
+            <div className="directories">
+              <div>
+                <h3 className="muted">Projects</h3>
+                {PROJECTS.map(p => <a key={p.title} href={p.link} target="_blank" rel="noreferrer"><Scramble text={p.title}/> ↗</a>)}
+              </div>
+              <div>
+                <h3 className="muted">Find me</h3>
+                {[gitHub,linkedIn].map(profile => <a key={profile.label} href={profile.href} target="_blank" rel="noreferrer"><Scramble text={profile.label}/> ↗</a>)}
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="#home" className="sign-off" aria-label="Back to top" data-hint="Back to top"
+          onClick={event => { event.preventDefault(); navigate('home'); }}><Signature /></a>
+        <div className="colophon">
+          <span>Sound <button type="button" onClick={toggleSound} aria-pressed={playing}><Scramble text="Boom Shaka · KR$NA"/></button></span>
+          <div><button type="button" onClick={() => shortcuts.current?.showModal()}><Scramble text="Shortcuts" /></button>
+          <span>© {new Date().getFullYear()} Divyansh Verma</span></div>
+        </div>
+      </footer>
+      <dialog ref={shortcuts} aria-label="Keyboard shortcuts" data-lenis-prevent=""
+        onClick={event => { if (event.currentTarget === event.target) shortcuts.current?.close(); }}>
+        <form method="dialog">
+          <h2>Keyboard shortcuts</h2>
+          <p>Home <kbd>0</kbd></p><p>Projects <kbd>1</kbd></p><p>Contact <kbd>2</kbd></p>
+          <p>Previous / next project <kbd>← →</kbd></p><p>Toggle sound <kbd>M</kbd></p>
+          <p>Show shortcuts <kbd>?</kbd></p><button>Close ×</button>
+        </form>
+      </dialog>
+      <StarCursor />
+    </>
   );
 }
