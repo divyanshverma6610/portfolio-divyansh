@@ -8,20 +8,9 @@ import { smooth } from './horizon';
 const count = PROJECTS.length;
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
-// Four featured covers and eight detail crops keep the far side of the wheel filled.
+// Repeat the same artwork around the wheel. Only the front set needs tilt.
 const cardSize = 320;
-const covers = Array.from({ length: count * 3 }, (_, i) => {
-  const index = i % count;
-  const project = PROJECTS[index];
-  const feature = i < count;
-  const detail = project.src.replace('portraitify.webp', 'portraitify-416.webp');
-  return {
-    index, feature,
-    src: feature ? project.cover : detail,
-    fallback: feature ? detail : project.cover,
-    zoom: i < count * 2 ? 1 : 2.7,
-  };
-});
+const covers = Array.from({ length: count * 3 }, (_, i) => PROJECTS[i % count]);
 
 const stride = .57;
 const lead = .16;
@@ -211,17 +200,17 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
           }
         }}>
         <div ref={wheel} className="orbit">
-          {covers.map(({ index: item, feature, src, fallback, zoom }, i) => {
-            const project = PROJECTS[item];
-            const selected = item === index && feature;
+          {covers.map((project, i) => {
+            const feature = i < count;
+            const selected = i === index;
             return (
               <a key={i} className={'sleeve' + (selected ? ' selected' : '')}
                 style={{ width: cardSize, height: cardSize }}
                 aria-label={project.title} aria-hidden={!feature} tabIndex={selected ? 0 : -1}
                 href={project.link} target="_blank" rel="noopener noreferrer" draggable={false}
-                data-fallback={fallback} data-hint={selected ? undefined : project.title}>
+                data-fallback={project.fallback ?? project.src} data-hint={selected ? undefined : project.title}>
                 {feature ? (
-                  <TiltedCard imageSrc={src} altText={project.imageAlt} captionText={project.title}
+                  <TiltedCard imageSrc={project.cover} altText={project.imageAlt} captionText={project.title}
                     containerHeight={cardSize} containerWidth={cardSize}
                     imageHeight={cardSize} imageWidth={cardSize} radius="var(--sleeve-radius)"
                     rotateAmplitude={12} scaleOnHover={1.05} glare={0.5} shadow={0.5}
@@ -230,8 +219,8 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
                   </TiltedCard>
                 ) : (
                   <span className="art">
-                    <img src={src} alt="" width={cardSize} height={cardSize} draggable={false}
-                      decoding="async" style={{ transform: 'scale(' + zoom + ')' }} />
+                    <img src={project.cover} alt="" width={cardSize} height={cardSize} draggable={false}
+                      decoding="async" />
                   </span>
                 )}
               </a>

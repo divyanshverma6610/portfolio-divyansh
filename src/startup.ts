@@ -1,5 +1,4 @@
-// A cover and its detail crop are separate files. Either can stand in for
-// the other on a failed request, without holding up the rest of the site.
+// Fall back to the original project screenshot if the cover fails to load.
 async function prepareCover(image: HTMLImageElement) {
   const card = image.closest<HTMLElement>('.sleeve')!;
   try {

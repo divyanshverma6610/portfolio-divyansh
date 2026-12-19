@@ -23,10 +23,11 @@ export const PROJECTS = [
   },
   {
     title: 'Portraitify',
-    imageAlt: 'Portrait converted into a lilac halftone print',
+    imageAlt: 'Mirror selfie converted into a halftone print',
     category: 'Photo editor',
     cover: '/showcase/portraitify.webp',
     src: '/projects/portraitify.webp',
+    fallback: '/projects/portraitify-416.webp',
     original: '/projects/portraitify-original.webp',
     aspect: 899 / 1007,
     description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
@@ -35,7 +36,7 @@ export const PROJECTS = [
   },
   {
     title: 'Diwar Kagaz',
-    imageAlt: 'Diwar Kagaz gallery showing ASCII hands, a snowy road, and ocean wallpapers',
+    imageAlt: 'Diwar Kagaz gallery of live and static wallpapers',
     category: 'Wallpapers',
     cover: '/showcase/diwar-kagaz.webp',
     src: '/projects/diwar-kagaz.webp',

@@ -58,7 +58,7 @@ export function PortfolioHead({ page }: { page: typeof portfolioPages[number] })
         name: project.title,
         url: project.link,
         description: project.description,
-        image: new URL(project.src, siteUrl).href,
+        image: new URL(project.cover, siteUrl).href,
         creator: { '@id': personId },
       },
     })),
