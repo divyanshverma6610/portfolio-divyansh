@@ -21,10 +21,29 @@ h1, h2, h3 { font: inherit; }
 .sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .skip:focus { position: fixed; top: 8px; left: 10%; z-index: 90; background: black; }
 ::selection { color: #111; background: var(--paper); }
-@media (pointer:fine) {
-  ::-webkit-scrollbar { width: 13px; background: #232323; }
-  ::-webkit-scrollbar-thumb { border-radius: 8px; background: #888; border: 3px solid #232323; }
-  ::-webkit-scrollbar-thumb:hover { background: #c6c6c6; }
+/* Let the moving sky show through the desktop scrollbar. */
+.page-scrollbar { display: none; }
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  html.enhanced { scrollbar-width: none; }
+  html.enhanced::-webkit-scrollbar { display: none; }
+  html.enhanced:not(.menu-open) .page-scrollbar {
+    display: block; position: fixed; inset: 0 0 0 auto; z-index: 50; width: 20px;
+    background: rgb(255 255 255 / .035); box-shadow: inset 1px 0 rgb(255 255 255 / .04);
+    touch-action: none; user-select: none; cursor: default;
+  }
+  html.enhanced dialog[open] ~ .page-scrollbar { display: none; }
+  .page-scrollbar span {
+    display: block; height: calc(clamp(46px, 6.55vh, 80px) + 10px);
+    border: 5px solid transparent; border-radius: 999px;
+    background: rgb(255 255 255 / .42) padding-box;
+    transition: background-color .2s ease; will-change: transform;
+  }
+  .page-scrollbar:hover span { background-color: rgb(255 255 255 / .62); }
+  .page-scrollbar:is(:active,:focus-visible) span { background-color: rgb(255 255 255 / .82); }
+  .page-scrollbar:focus-visible { outline-offset: -2px; }
+  .page-scrollbar:is(:hover,:active) ~ .star-cursor { visibility: hidden; }
+  html.enhanced :is(.topbar,#contact) { padding-right: calc(var(--edge) + 12px); }
+  html.enhanced .intro h1 { right: calc(var(--edge) + 12px); }
 }
 
 /* The two canvases share a camera, with a fine veil of grain over the scene. */

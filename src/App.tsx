@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Atmosphere } from './components/Atmosphere';
 import { Scramble, StarCursor } from './components/StarCursor';
 import { Signature } from './components/Signature';
+import { PageScrollbar } from './components/PageScrollbar';
 import { ProjectRecord } from './components/ProjectRecord';
 import { pageForPath, sections, socialProfiles } from './pages';
 import { prepareWheelClick, soundtrack } from './soundtrack';
@@ -285,6 +286,7 @@ export default function App() {
           <p>Show shortcuts <kbd>?</kbd></p><button>Close ×</button>
         </form>
       </dialog>
+      <PageScrollbar scroll={scroll} />
       <StarCursor />
     </>
   );
