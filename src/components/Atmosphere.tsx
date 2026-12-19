@@ -8,31 +8,43 @@ const lights = [
   [.33,.50,6,2.1], [.355,.49,10,1.23], [.375,.54,7,1.7], [.41,.59,3,2.95],
   [.64,.54,10,1.52], [.72,.52,6,2.6], [.78,.58,9,1.27], [.89,.53,9,1.7],
   [.13,.59,3,3.2], [.53,.49,4,3.85], [.69,.42,4,3.1], [.39,.37,4,2.6],
+  [.38,.56,7,4.1], [.58,.42,8,4.6], [.68,.48,5,4.9], [.34,.43,4,5.2],
 ];
 
-// Bake the lens bloom and the two focal planes once. Interpolating sprites
-// avoids running a blur filter on a full-screen canvas every frame.
+// Blur the star silhouette at a few different scales once. Only the
+// soft edges of the points contribute light, with no separate glow disc.
 function makeSprite(sharp: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
-  ctx.translate(128, 128);
-  const halo = ctx.createRadialGradient(0,0,0,0,0,128);
-  halo.addColorStop(0, '#fff');
-  halo.addColorStop(.1, sharp ? '#ffffffc0' : '#ffffff9a');
-  halo.addColorStop(.22, sharp ? '#ffffff64' : '#ffffff23');
-  halo.addColorStop(.48, '#ffffff19');
-  halo.addColorStop(1, '#ffffff00');
-  ctx.fillStyle = halo;
-  ctx.fillRect(-128, -128, 256, 256);
+  const star = new Path2D();
+  for (let i = 0; i < 10; i++) {
+    const angle = i * Math.PI / 5 - Math.PI / 2;
+    const r = i % 2 ? 9.8 : 21;
+    star.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+  }
+  star.closePath();
+  // Paint only the shadow into the sprite, including on mobile Safari.
+  ctx.translate(-128, 128);
+  ctx.shadowOffsetX = 256;
+  ctx.shadowColor = '#fff';
+  function bloom(blur: number, opacity: number) {
+    ctx.shadowBlur = blur;
+    ctx.globalAlpha = opacity;
+    ctx.fill(star);
+  }
+  bloom(68, .94);
+  bloom(32, .68);
   if (sharp) {
+    bloom(49, .34);
+    bloom(13, .64);
+    bloom(5, .58);
+    ctx.translate(256, 0);
+    ctx.globalAlpha = 1;
     ctx.fillStyle = '#fff';
-    for (let i = 0; i < 10; i++) {
-      const angle = i * Math.PI / 5 - Math.PI / 2;
-      const r = i % 2 ? 9.8 : 21;
-      ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
-    }
-    ctx.fill();
+    ctx.fill(star);
+  } else {
+    bloom(18, .72);
   }
   return canvas;
 }
@@ -91,13 +103,14 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
         skyTime = now + 1000 / (width < 700 ? 24 : 30) - 1;
       }
 
-      const zoom = .62 * smooth(travel / 1.2) + Math.max(0, travel - 1) * 1.08;
+      const zoom = .62 * smooth(travel / 1.2) + Math.max(0, travel - 1) * .91;
       const scale = Math.max(width, height * .92) / 1000;
       ctx.clearRect(0, 0, width, height);
 
-      function star(i: number, u: number, v: number, size: number, z: number, opacity: number) {
-        const depth = z - zoom * (1 - contact);
-        if (depth <= .04) return;
+      function star(i: number, u: number, v: number, size: number, z: number, opacity: number, returning = false) {
+        // The first group keeps passing the camera as the contact stars come into focus.
+        const depth = z - (returning ? (1 - contact) * .65 : zoom);
+        if (depth <= .04 || opacity <= 0) return;
         const projection = z / depth;
         const drift = time * .19 + i * 1.2;
         const x = .5 + (u - .5 + .018 * Math.sin(drift) + .063 * dx / z) * projection;
@@ -105,35 +118,36 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
           + .074 * contact - .032 * Math.sin(travel * 3);
         if (x < -.32 || x > 1.32 || y < -.32 || y > 1.32) return;
         const r = size * scale * projection * (1 + level * .14);
-        const pulse = .86 + .14 * Math.cos(time * 1.2 + i * 4);
+        const pulse = .92 + .08 * Math.cos(time * 1.2 + i * 4);
         const fade = smooth(depth / .34) * (width < 800 ? .28 + .72 * smooth(Math.abs(y - .48) * 12) : 1);
         const brightness = pulse * opacity * fade;
         const radius = Math.min(width * .65, r * 6);
         ctx.save();
         ctx.translate(x * width, y * height);
+        ctx.rotate(time * (i % 2 ? .19 : -.23) + i * 1.6 + travel * .52);
         if (blur < 1) {
           ctx.globalAlpha = brightness * (1 - blur);
-          ctx.rotate(time * (i % 2 ? .19 : -.23) + i * 1.6 + travel * .52);
           ctx.drawImage(sharp, -radius, -radius, radius*2, radius*2);
         }
         if (blur > 0) {
-          const b = Math.max(scale * 58, radius * 1.2);
-          ctx.globalAlpha = brightness * blur * .76;
+          const b = Math.max(scale * 55, radius * 1.08);
+          ctx.globalAlpha = brightness * blur * .67;
           ctx.drawImage(soft, -b, -b, b*2, b*2);
         }
         ctx.restore();
       }
 
       lights.forEach(([x,y,r,z], i) => {
-        star(i, x, y, r, z, (i >= 12 ? .2 + .47 * blur : 1) * (1 - contact));
+        const intensity = i >= 16 ? .61 * blur : i >= 12 ? .2 + .47 * blur : 1;
+        star(i, x, y, r, z, intensity * (1 - contact));
         if (contact > 0 && i % 2 === 0) {
-          star(i, 1 - x, y, r, z, contact * (i >= 12 ? .24 : .94));
+          star(i, 1 - x, y, r, z, contact * (i >= 12 ? .24 : .94), true);
         }
       });
       // A single near light approaches and glides past the camera at a time.
       const pass = (time / 19 + .39) % 1;
       const approach = 1 / (1 - .94 * pass);
-      star(16, .5 + .089 * approach, .5 - .038 * approach, 10.8 * approach, .85,
+      star(lights.length, .5 + .089 * approach, .5 - .038 * approach, 10.8 * approach, .85,
         smooth(pass * 5) * (1 - contact));
 
       if (!still && !document.hidden) frame = requestAnimationFrame(render);

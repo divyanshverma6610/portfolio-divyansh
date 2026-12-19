@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { PROJECTS } from '../projects';
-import { Scramble } from './StarCursor';
+import { smooth } from './horizon';
 
 const count = PROJECTS.length;
-const number = (n: number) => String(n + 1).padStart(2, '0');
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
 // Four featured covers and eight detail crops keep the far side of the wheel filled.
@@ -21,6 +20,8 @@ const covers = Array.from({ length: count * 3 }, (_, i) => {
 const stride = .57;
 const lead = .16;
 const travel = lead * 2 + (count - 1) * stride;
+// Hold the wheel briefly as the last cover starts to drift away.
+const scrollSpan = travel + .32;
 
 function tilt(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -32,26 +33,46 @@ function tilt(event: PointerEvent<HTMLElement>) {
   el.style.setProperty('--hotspot', x*100 + '% ' + y*100 + '%');
 }
 
-export function ProjectRecord({ scroll }: { scroll: (y: number) => void }) {
+type ProjectRecordProps = {
+  scroll: (y: number) => void;
+  keyboardActive: boolean;
+};
+
+export function ProjectRecord({ scroll, keyboardActive }: ProjectRecordProps) {
   const section = useRef<HTMLElement>(null);
   const wheel = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const current = PROJECTS[index];
 
-  function choose(item: number) {
+  const choose = useCallback((item: number) => {
     const reel = section.current!;
-    const unit = (reel.offsetHeight - wheel.current!.offsetHeight) / travel;
+    const unit = (reel.offsetHeight - wheel.current!.offsetHeight) / scrollSpan;
     const y = reel.offsetTop + (lead + stride * item) * unit;
     scroll(y);
-  }
+  }, [scroll]);
+
+  useEffect(() => {
+    if (!keyboardActive) return;
+    function navigate(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if (event.target instanceof Element && event.target.closest('dialog')) return;
+      event.preventDefault();
+      choose((index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count);
+    }
+    window.addEventListener('keydown', navigate);
+    return () => window.removeEventListener('keydown', navigate);
+  }, [keyboardActive, index, choose]);
 
   useEffect(() => {
     const reel = section.current!;
     const ring = wheel.current!;
     const cards = Array.from(ring.children) as HTMLElement[];
+    const info = reel.querySelector<HTMLElement>('.project-info')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const stacked = matchMedia('(max-width:799px) and (min-height:420px) and (max-aspect-ratio:50/43)');
     let pending = 0, last = -1, previousFrame = 0, lastScroll = 0;
-    let progress = 0, arrival: number | undefined;
+    let progress = 0, visibility = 0;
     let height = 0, width = 0, start = 0, unit = 0;
     function paint(now: number) {
       pending = 0;
@@ -59,59 +80,64 @@ export function ProjectRecord({ scroll }: { scroll: (y: number) => void }) {
       const position = clamp((distance - lead) / stride, count - 1);
       // Follow a continuous gesture, then ease into the closest slot even
       // if a short wheel or touch gesture finishes between two projects.
-      const settled = now - lastScroll > 108;
-      const delta = clamp((position % 1 - .1) / .8);
-      const target = settled ? Math.round(position) : Math.floor(position) + delta * delta * (3 - 2 * delta);
+      const settled = now - lastScroll > 135;
+      const target = settled ? Math.round(position) : Math.floor(position) + smooth(position % 1);
       const dt = Math.min(48, Math.max(0, now - previousFrame));
       previousFrame = now;
       progress = reduced.matches ? Math.round(position)
-        : progress + (target - progress) * (1 - Math.exp(-dt / 78));
+        : progress + (target - progress) * (1 - Math.exp(-dt / 90));
       if (Math.abs(target - progress) < .0005) progress = target;
       const active = Math.round(progress);
       if (last !== active) {
         setIndex(active);
         last = active;
+        visibility = 0;
       }
-      if (distance < -1.2 || distance > travel + 1.2) {
+      const entered = distance > -1 && distance < scrollSpan + 1;
+      reel.classList.toggle('entered', entered);
+      if (!entered) {
         progress = Math.round(position);
-        reel.classList.remove('entered', 'turning');
+        visibility = 0;
         return;
       }
-      const narrow = width < 800 && height >= width * .86;
-      const radius = narrow ? Math.min(width * .45, height * .24) : Math.min(width * .21, height * .33);
-      const centerX = narrow ? width * .5 : width * .479 - radius;
-      const centerY = narrow ? height * .744 + radius : height / 2;
-      // The first star comes up at the top of the record and turns into
-      // the featured cover. Returning to the wheel keeps its orientation.
-      const entered = distance > -.8 && distance < travel + .9;
-      if (entered && arrival === undefined) {
-        arrival = !reduced.matches && !narrow && distance < -.1 ? now : -Infinity;
-      }
-      const opening = arrival === undefined || reduced.matches ? 0 : clamp(1 - (now - arrival) / 880);
-      if (opening || (!reduced.matches && (progress !== target || (!settled && target !== Math.round(position))))) {
-        schedule();
-      }
-      const turn = opening * opening * (3 - 2 * opening) * Math.PI / 2;
-      const exit = reduced.matches ? 0 : clamp((distance - travel) * 1.8);
-      const phase = progress + exit * 1.1;
-      reel.classList.toggle('turning', Math.abs(progress - active) > .115 || exit > .08);
+
+      // Tie the entrance and exit to the same scroll position as the sky.
+      // Reversing direction retraces the arc, even halfway through a transition.
+      const entrance = reduced.matches ? 1 : smooth((distance + .86) / .74);
+      const exit = reduced.matches ? 0 : smooth((distance - travel) / .72);
+      const focus = smooth((.43 - Math.abs(progress - active)) / .36);
+      const visible = focus * smooth((entrance - .32) / .68) * smooth(1 - exit * 3);
+      // Fade away with the departing cover, but ease in after fast passes.
+      if (reduced.matches || visible - visibility < .002) visibility = visible;
+      else visibility += (visible - visibility) * (1 - Math.exp(-dt / 105));
+      const awaitingSnap = !settled && target !== Math.round(position);
+      if (!reduced.matches && (progress !== target || visibility !== visible || awaitingSnap)) schedule();
+      info.style.setProperty('--copy', String(visibility));
+      info.style.pointerEvents = visibility < .1 ? 'none' : '';
+      ring.style.setProperty('--exit', String(exit));
+      ring.style.opacity = String(smooth(entrance * 3) * smooth((1 - exit) * 1.65));
+      ring.style.pointerEvents = entrance < .1 || exit > .52 ? 'none' : '';
+
+      const narrow = stacked.matches;
+      const radius = narrow ? Math.min(width * .40, height * .19) : Math.min(width * .197, height * .315);
+      const centerX = narrow ? width * .5 : width * .462 - radius;
+      const centerY = narrow ? height * .55 + radius : height / 2;
+      const orbit = radius * (1 + exit * .55);
+      const opening = narrow ? 0 : (1 - entrance) * .58;
       // Larger angular spacing near the viewer keeps the selected artwork legible.
       cards.forEach((el, i) => {
-        const t = (i - phase) * Math.PI * 2 / cards.length;
+        const t = (i - progress) * Math.PI * 2 / cards.length;
         const angle = t + Math.sin(t) * .51 + Math.sin(t * 2) * .084;
         const depth = (1 + Math.cos(angle)) / 2;
-        const size = radius * (.22 + .28 * depth ** 3 + .42 * depth ** 6) * (1 - .91 * exit);
-        const theta = narrow ? -Math.PI / 2 + angle : -angle - turn;
-        const cx = centerX + Math.cos(theta) * radius;
-        const cy = centerY + Math.sin(theta) * radius;
+        const size = radius * (.265 + .42 * depth ** 4 + .275 * depth ** 9) * (1 - .94 * exit);
+        const theta = (narrow ? -Math.PI / 2 : opening) + angle;
+        const cx = centerX + Math.cos(theta) * orbit;
+        const cy = centerY + Math.sin(theta) * orbit;
         el.style.transform = 'translate3d(' + (cx - size/2) + 'px,' + (cy - size/2)
           + 'px,0) scale(' + size / 256 + ')';
         const layer = String(Math.round(depth * 100));
         if (el.style.zIndex !== layer) el.style.zIndex = layer;
       });
-      ring.style.setProperty('--exit', String(exit));
-      reel.style.setProperty('--progress', String((1 + progress) / count));
-      reel.classList.toggle('entered', entered);
     }
     function schedule() {
       if (!pending) pending = requestAnimationFrame(paint);
@@ -124,7 +150,7 @@ export function ProjectRecord({ scroll }: { scroll: (y: number) => void }) {
       start = reel.offsetTop;
       width = ring.clientWidth;
       height = ring.clientHeight;
-      unit = (reel.offsetHeight - height) / travel;
+      unit = (reel.offsetHeight - height) / scrollSpan;
       cancelAnimationFrame(pending);
       progress = clamp(Math.round(((window.scrollY - start) / unit - lead) / stride), count - 1);
       lastScroll = -Infinity;
@@ -146,32 +172,28 @@ export function ProjectRecord({ scroll }: { scroll: (y: number) => void }) {
   const startTouch = useRef<{ x: number; y: number } | null>(null);
   return (
     <section ref={section} className="projects" id="projects" aria-labelledby="projects-title"
-      tabIndex={-1} style={{ height: (100 + travel * 100) + 'svh' }}
-      onKeyDown={event => {
-        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-        event.preventDefault();
-        choose((index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count);
-      }}>
+      tabIndex={-1} style={{ height: (100 + scrollSpan * 100) + 'svh' }}>
       <h2 id="projects-title" className="sr-only">Projects</h2>
-      <div className="project-stage">
-        <div ref={wheel} className="orbit" aria-hidden="true"
-          onTouchStart={e => { startTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
-          onTouchEnd={e => {
-            if (!startTouch.current) return;
-            const dx = e.changedTouches[0].clientX - startTouch.current.x;
-            const dy = e.changedTouches[0].clientY - startTouch.current.y;
-            startTouch.current = null;
-            if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
-              choose((index + (dx < 0 ? 1 : -1) + count) % count);
-            }
-          }}>
+      <div className="project-stage"
+        onTouchStart={e => { startTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchCancel={() => { startTouch.current = null; }}
+        onTouchEnd={e => {
+          if (!startTouch.current) return;
+          const dx = e.changedTouches[0].clientX - startTouch.current.x;
+          const dy = e.changedTouches[0].clientY - startTouch.current.y;
+          startTouch.current = null;
+          if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+            choose((index + (dx < 0 ? 1 : -1) + count) % count);
+          }
+        }}>
+        <div ref={wheel} className="orbit" aria-hidden="true">
           {covers.map(({ index: item, feature, src, zoom }, i) => {
             const project = PROJECTS[item];
             const selected = item === index && feature;
             return (
               <a key={i} className={'sleeve' + (selected ? ' selected' : '')}
                 tabIndex={-1} href={project.link} target="_blank" rel="noopener noreferrer"
-                draggable={false} data-hint={selected ? project.action : project.title}
+                draggable={false}
                 onPointerMove={tilt} onClick={e => {
                   if (!selected) { e.preventDefault(); choose(item); }
                 }}>
@@ -183,34 +205,9 @@ export function ProjectRecord({ scroll }: { scroll: (y: number) => void }) {
             );
           })}
         </div>
-        <div className="project-info">
-          <div aria-live="polite" aria-atomic="true" className="project-copy">
-            <p className="muted">Projects · {number(index)} / {number(count - 1)}</p>
-            <h3 key={current.title}>{current.title}</h3>
-            <p>{current.description}</p>
-          </div>
-          <ol className="tracklist">
-            {PROJECTS.map((item, i) => (
-              <li key={item.title}>
-                <button type="button" aria-pressed={index === i} onClick={() => choose(i)}>
-                  <span className="muted">{number(i)}</span>
-                  <span>{item.title}</span>
-                  <span aria-hidden="true">▶</span>
-                  <span className="muted">{item.category}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="project-controls">
-            <a href={current.link} target="_blank" rel="noopener noreferrer">
-              <Scramble text={current.action} /> ↗
-            </a>
-            <div>
-              <button type="button" aria-label="Previous project" onClick={() => choose((index + count - 1) % count)}>←</button>
-              <button type="button" aria-label="Next project" onClick={() => choose((index + 1) % count)}>→</button>
-            </div>
-          </div>
-          <div className="playhead" />
+        <div className="project-info" aria-live="polite" aria-atomic="true">
+          <h3><a href={current.link} target="_blank" rel="noopener noreferrer">{current.title}</a></h3>
+          <p>{current.description}</p>
         </div>
       </div>
     </section>

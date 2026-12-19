@@ -163,18 +163,13 @@ export default function App() {
       if (event.key === '1') navigate('projects');
       if (event.key === '2') navigate('contact');
       if (event.key === '0') navigate('home');
-      if (active === 'projects' && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
-        && !event.defaultPrevented) {
-        const direction = event.key === 'ArrowLeft' ? 'Previous' : 'Next';
-        document.querySelector<HTMLButtonElement>('[aria-label="' + direction + ' project"]')?.click();
-      }
     }
     window.addEventListener('keydown', keys);
     return () => {
       window.removeEventListener('keydown', keys);
       compact.removeEventListener('change', closeOnResize);
     };
-  }, [open, active]);
+  }, [open]);
 
   return (
     <>
@@ -231,7 +226,7 @@ export default function App() {
           </button>
           <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
         </section>
-        <ProjectRecord scroll={scroll} />
+        <ProjectRecord scroll={scroll} keyboardActive={active === 'projects' && !open} />
       </main>
 
       <footer id="contact" tabIndex={-1} inert={open}>
