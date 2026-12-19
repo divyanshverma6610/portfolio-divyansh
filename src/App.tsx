@@ -8,6 +8,7 @@ import { PageScrollbar } from './components/PageScrollbar';
 import { ProjectRecord } from './components/ProjectRecord';
 import { pageForPath, sections, socialProfiles } from './pages';
 import { preparePortfolio } from './startup';
+import { touchInput } from './utils/input';
 import { prepareWheelClick, soundtrack } from './soundtrack';
 
 const [linkedIn, gitHub] = socialProfiles;
@@ -19,6 +20,8 @@ const menuItems = [
 
 export default function App() {
   const engine = useRef<Lenis | null>(null);
+  const [touch, setTouch] = useState(false);
+  const nativeJump = useRef(false);
   const player = useRef<HTMLAudioElement>(null);
   const buttonClick = useRef<HTMLAudioElement>(null);
   const sound = useRef<HTMLButtonElement>(null);
@@ -35,14 +38,16 @@ export default function App() {
   const drag = useRef(0);
 
   const playWheelClick = useCallback(() => {
-    if (!player.current?.paused && !document.hidden && !engine.current?.userData.sectionJump) {
+    if (!player.current?.paused && !document.hidden && !nativeJump.current && !engine.current?.userData.sectionJump) {
       wheelClick.current?.play();
     }
   }, []);
 
   function scroll(y: number, immediate = false, sectionJump = false) {
     if (!engine.current) {
-      window.scrollTo({ top: y, behavior: 'instant' });
+      const smooth = !immediate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      nativeJump.current = sectionJump && smooth;
+      window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' });
       return;
     }
     // Give links a definite end so an almost-stationary easing tail can't
@@ -109,9 +114,15 @@ export default function App() {
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const coarse = matchMedia(touchInput);
+    const endJump = () => { nativeJump.current = false; };
     function configure() {
+      // Lenis registers non-passive touch listeners even with syncTouch off.
+      // Leave panning and momentum on the browser's own scrolling path.
+      endJump();
+      setTouch(coarse.matches);
       engine.current?.destroy();
-      engine.current = reduced.matches ? null : new Lenis({ autoRaf: true, lerp: .092, smoothWheel: true });
+      engine.current = reduced.matches || coarse.matches ? null : new Lenis({ autoRaf: true, lerp: .092, smoothWheel: true });
     }
     function restore(event?: PopStateEvent) {
       const hash = location.hash.slice(1);
@@ -149,6 +160,9 @@ export default function App() {
     document.documentElement.classList.add('enhanced');
     restore();
     reduced.addEventListener('change', configure);
+    coarse.addEventListener('change', configure);
+    window.addEventListener('touchstart', endJump, { passive: true });
+    window.addEventListener('scrollend', endJump);
     window.addEventListener('popstate', restore);
     let cancelled = false;
     const ready = requestAnimationFrame(async () => {
@@ -167,6 +181,9 @@ export default function App() {
       write.disconnect();
       reveal.disconnect();
       reduced.removeEventListener('change', configure);
+      coarse.removeEventListener('change', configure);
+      window.removeEventListener('touchstart', endJump);
+      window.removeEventListener('scrollend', endJump);
       window.removeEventListener('popstate', restore);
     };
   }, []);
@@ -261,7 +278,7 @@ export default function App() {
           </button>
           <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
         </section>
-        <ProjectRecord scroll={scroll} onStep={playWheelClick} keyboardActive={active === 'projects' && !open} />
+        <ProjectRecord touch={touch} scroll={scroll} onStep={playWheelClick} keyboardActive={active === 'projects' && !open} />
       </main>
 
       <footer id="contact" tabIndex={-1} inert={open}>
@@ -300,8 +317,7 @@ export default function App() {
           <p>Show shortcuts <kbd>?</kbd></p><button>Close ×</button>
         </form>
       </dialog>
-      <PageScrollbar scroll={scroll} />
-      <StarCursor />
+      {!touch && <><PageScrollbar scroll={scroll} /><StarCursor /></>}
     </>
   );
 }

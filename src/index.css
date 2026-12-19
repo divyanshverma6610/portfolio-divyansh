@@ -344,3 +344,14 @@ html:not(.loading):not(.enhanced) .projects { height: auto !important; padding: 
 html:not(.loading):not(.enhanced) .project-fallback { display: block; font-size: 16px; text-decoration: underline; }
 html:not(.loading):not(.enhanced) .desktop-nav { display: flex; margin-left: auto; }
 html:not(.loading):not(.enhanced) #contact :is(.credits > *, .sign-off) { opacity: 1; transform: none; }
+
+/* Keep the touch wheel on small composited layers. The stage owns horizontal
+   swipes, while the browser handles vertical momentum and pinch zoom. */
+@media (pointer: coarse), (hover: none) {
+  .project-stage { touch-action: pan-y pinch-zoom; }
+  .sleeve.selected { z-index: 1; }
+  .sleeve img { transition-duration: .28s; }
+  .projects.entered .art { transition-duration: .4s; transition-delay: 0s; }
+  .grain { animation: none; }
+  .atmosphere { height: 100lvh; }
+}

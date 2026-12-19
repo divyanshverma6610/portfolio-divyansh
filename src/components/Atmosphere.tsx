@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { createHorizon, smooth } from './horizon';
+import { touchInput } from '../utils/input';
 
 // Projected home coordinates, apparent radius (per thousand), distance.
 // Nearby stars cross the lens first. The far ones linger behind the wheel.
@@ -62,12 +63,14 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
     const home = document.getElementById('home')!;
     const horizon = createHorizon(skyContext);
     const sharp = makeSprite(true), soft = makeSprite(false);
+    const coarse = matchMedia(touchInput);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const spectrum = new Uint8Array(64);
     const projects = document.getElementById('projects')!;
     const footer = document.getElementById('contact')!;
     let width = 0, height = 0, frame = 0, last = 0, time = 0, skyTime = 0;
     let start = 0, end = 0, camera = 0;
+    let drawingSoftSky = false;
     let loading = document.documentElement.classList.contains('loading');
     let px = 0, py = 0, dx = 0, dy = 0, level = 0;
 
@@ -80,6 +83,12 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
     function render(now: number) {
       frame = 0;
       const still = motion.matches;
+      // The project background is intentionally out of focus. Give the wheel
+      // priority on touch devices without slowing the wheel's own frame loop.
+      if (drawingSoftSky && !still && last && now - last < 1000 / 30 - 1) {
+        frame = requestAnimationFrame(render);
+        return;
+      }
       const dt = still || !last ? 0 : Math.min(.06, (now - last) / 1000);
       last = now;
       time += dt;
@@ -98,10 +107,13 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
         meter.current.getByteFrequencyData(spectrum);
         level += ((spectrum[1] + spectrum[3]) / 510 - level) * ease;
       } else level = 0;
-      if (now >= skyTime || still) {
+      const softSky = coarse.matches && blur === 1;
+      if (now >= skyTime || still || softSky !== drawingSoftSky) {
+        drawingSoftSky = softSky;
+        horizon.resize(width / height, softSky ? 160 : width < 700 ? 244 : 300);
         const light = Math.min(1, level + speed * .52 + .29 * smooth(travel * 5));
         horizon.paint(time, travel, blur, contact, light * (1 - .85 * blur) * (1 - contact));
-        skyTime = now + 1000 / (width < 700 ? 24 : 30) - 1;
+        skyTime = now + 1000 / (softSky ? 15 : width < 700 ? 24 : 30) - 1;
       }
 
       const zoom = .62 * smooth(travel / 1.2) + Math.max(0, travel - 1) * .91;
@@ -162,11 +174,10 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
       start = projects.offsetTop || height;
       end = footer.offsetTop;
       // Preserve fine points on high-density displays with a bounded pixel budget.
-      const dpr = Math.min(2, window.devicePixelRatio, Math.sqrt(2_600_000 / (width * height)));
+      const dpr = Math.min(coarse.matches ? 1.5 : 2, window.devicePixelRatio, Math.sqrt(2_600_000 / (width * height)));
       surface.width = Math.round(width * dpr);
       surface.height = Math.round(height * dpr);
       ctx.scale(dpr,dpr);
-      horizon.resize(width / height, width < 700 ? 244 : 300);
       last = skyTime = 0;
       camera = motion.matches ? 0 : window.scrollY;
       render(performance.now());
@@ -186,6 +197,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
     observer.observe(surface);
     observer.observe(projects);
     motion.addEventListener('change', resize);
+    coarse.addEventListener('change', resize);
     document.addEventListener('visibilitychange', resize);
     window.addEventListener('pointermove', follow, { passive: true });
     return () => {
@@ -193,6 +205,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
       observer.disconnect();
       document.removeEventListener('portfolio-reveal', reveal);
       motion.removeEventListener('change', resize);
+      coarse.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', resize);
       window.removeEventListener('pointermove', follow);
     };
