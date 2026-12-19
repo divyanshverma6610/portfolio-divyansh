@@ -79,7 +79,7 @@ export default function App() {
     click.play().catch(() => { /* Navigation still works if playback is blocked. */ });
   }
   function selectSection(id: string) {
-    if (id === 'home' || id === 'projects') playButtonClick();
+    playButtonClick();
     navigate(id);
   }
   function toggleSound() {
