@@ -17,6 +17,7 @@ const menuItems = [
 export default function App() {
   const engine = useRef<Lenis | null>(null);
   const player = useRef<HTMLAudioElement>(null);
+  const buttonClick = useRef<HTMLAudioElement>(null);
   const sound = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const context = useRef<AudioContext | null>(null);
@@ -66,6 +67,17 @@ export default function App() {
   function navigate(id: string) {
     if (location.hash !== '#' + id) history.pushState(null, '', '/#' + id);
     jump(id);
+  }
+  // Play directly from the user gesture, independent of the music and wheel.
+  function playButtonClick() {
+    const click = buttonClick.current;
+    if (!click) return;
+    if (click.currentTime > 0) click.currentTime = 0;
+    click.play().catch(() => { /* Navigation still works if playback is blocked. */ });
+  }
+  function selectSection(id: string) {
+    if (id === 'home' || id === 'projects') playButtonClick();
+    navigate(id);
   }
   function toggleSound() {
     const audio = player.current!;
@@ -185,11 +197,12 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#projects" onClick={e => { e.preventDefault(); navigate('projects'); }}>Skip to projects</a>
+      <a className="skip" href="#projects" onClick={e => { e.preventDefault(); selectSection('projects'); }}>Skip to projects</a>
       <Atmosphere meter={meter} />
       <div className="grain" aria-hidden="true" />
       <audio src={soundtrack.audio} preload="none" ref={player} loop
         onPlaying={() => setPlaying(true)} onPause={() => { setPlaying(false); wheelClick.current?.stop(); }} />
+      <audio ref={buttonClick} src="/sounds/button-click.wav" preload="auto" />
       <header className={'topbar' + (active === 'home' ? '' : ' over-content')}>
         <button className="sound" type="button" ref={sound} onClick={toggleSound}
           aria-pressed={playing} aria-label={'Sound, ' + soundtrack.credit}>
@@ -199,7 +212,7 @@ export default function App() {
         <nav className="desktop-nav" aria-label="Main">
           {sections.map(({ id, label }, i) => (
             <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
-              onClick={e => { e.preventDefault(); navigate(id); }}>
+              onClick={e => { e.preventDefault(); selectSection(id); }}>
               <span className="muted">0{i+1}</span> <Scramble text={label}/>
             </a>
           ))}
@@ -221,7 +234,8 @@ export default function App() {
             {menuItems.map(({ id, label, detail }, i) => (
               <a key={id} href={'#' + id} className={dial === i ? 'chosen' : ''}
                 style={{ transform: 'rotate(' + ((i - dial) * 17) + 'deg)' }}
-                onFocus={() => setDial(i)} onClick={e => { e.preventDefault(); navigate(id); }}>
+                onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setDial(i); }}
+                onClick={e => { e.preventDefault(); selectSection(id); }}>
                 <span className="dial-number">0{i}</span>
                 <span>{label}<br/><span className="muted">{detail}</span></span>
               </a>
@@ -233,7 +247,7 @@ export default function App() {
       <main inert={open} className={playing ? 'playing' : undefined}>
         <section id="home" className="intro" tabIndex={-1}>
           <button className="listen" aria-label={invited ? 'Turn the sound on' : 'Scroll to projects'}
-            onClick={() => invited ? toggleSound() : navigate('projects')}>
+            onClick={() => invited ? toggleSound() : selectSection('projects')}>
             <span>{invited ? 'Tap to turn the sound on' : 'Scroll ↓'}</span>
           </button>
           <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
@@ -248,14 +262,14 @@ export default function App() {
           <div className="connect">
             <h3 className="muted">Find me</h3>
             {[gitHub, linkedIn].map(profile => (
-              <a key={profile.label} href={profile.href} target="_blank" rel="noreferrer">
+              <a key={profile.label} href={profile.href} onClick={playButtonClick} target="_blank" rel="noreferrer">
                 <Scramble text={profile.label}/> ↗
               </a>
             ))}
           </div>
         </div>
         <a href="#home" className="sign-off" aria-label="Back to top" data-hint="Back to top"
-          onClick={event => { event.preventDefault(); navigate('home'); }}><Signature animate /></a>
+          onClick={event => { event.preventDefault(); selectSection('home'); }}><Signature animate /></a>
         <div className="colophon">
           <span>Sound <button type="button" onClick={toggleSound} aria-pressed={playing}><Scramble text={soundtrack.credit}/></button></span>
           <div><button type="button" onClick={() => shortcuts.current?.showModal()}><Scramble text="Shortcuts" /></button>
