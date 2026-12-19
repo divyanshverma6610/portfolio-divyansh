@@ -1,48 +1,18 @@
-export const PROJECTS = [
-  {
-    title: 'Infinite Tile Gallery',
-    imageAlt: 'Pixel-art sunset in the tile editor',
-    category: 'Pixel art',
-    cover: '/showcase/infinite-tile-gallery.webp',
-    src: '/projects/infinite-tile-gallery.webp',
-    aspect: 0.8,
-    description: 'Draw a 32 × 32 pixel tile and add it to a shared canvas. Each new tile spirals outward, and visitors can pan and zoom to explore the artwork.',
-    link: 'https://infinite-tile-gallery.vercel.app/',
-    action: 'Explore the gallery',
-  },
-  {
-    title: 'OpenTodoBoard',
-    imageAlt: 'Shared task board with a July calendar and daily tasks',
-    category: 'Shared calendar',
-    cover: '/showcase/opentodoboard.webp',
-    src: '/projects/opentodoboard.webp',
-    aspect: 0.8,
-    description: 'Pick a date, write a to-do, and post it to a public board. Visitors can switch dates to see the tasks shared for each day.',
-    link: 'https://opentodoboard.vercel.app/',
-    action: 'Open the board',
-  },
-  {
-    title: 'Portraitify',
-    imageAlt: 'Mirror selfie converted into a halftone print',
-    category: 'Photo editor',
-    cover: '/showcase/portraitify.webp',
-    src: '/projects/portraitify.webp',
-    fallback: '/projects/portraitify-416.webp',
-    original: '/projects/portraitify-original.webp',
-    aspect: 899 / 1007,
-    description: 'A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.',
-    link: 'https://profile-editor-101.vercel.app/',
-    action: 'Open the profile editor',
-  },
-  {
-    title: 'Diwar Kagaz',
-    imageAlt: 'Diwar Kagaz gallery of live and static wallpapers',
-    category: 'Wallpapers',
-    cover: '/showcase/diwar-kagaz.webp',
-    src: '/projects/diwar-kagaz.webp',
-    aspect: 1080 / 1012,
-    description: 'Preview and download live and static wallpapers for your phone or desktop.',
-    link: 'https://walls.divyanshverma.in/',
-    action: 'Browse wallpapers',
-  },
-];
+import data from './project-data.json';
+
+export interface Project {
+  title: string;
+  description: string;
+  link: string;
+  action: string;
+  cover: string;
+  imageAlt: string;
+  src: string;
+  aspect: number;
+  category?: string;
+  fallback?: string;
+  original?: string;
+}
+
+export const PROJECTS: Project[] = data.projects;
+export const projectsUpdated = data.updated;

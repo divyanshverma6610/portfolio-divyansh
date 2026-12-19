@@ -1,7 +1,13 @@
+import { PROJECTS } from './projects';
+
+const names = PROJECTS.slice(0, 4).map(project => project.title);
+const examples = names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
+
 export const home = {
   id: 'home',
   title: 'Divyansh Verma | Web Developer Portfolio',
-  description: 'Divyansh Verma is a web developer based in India. Explore his projects, including Infinite Tile Gallery, OpenTodoBoard, Portraitify, and Diwar Kagaz.',
+  description: 'Divyansh Verma is a web developer based in India.' +
+    (examples ? ` Explore his projects, including ${examples}.` : ''),
 } as const;
 
 export const sections = [
@@ -9,7 +15,7 @@ export const sections = [
     id: 'projects',
     label: 'Projects',
     title: 'Web Projects by Divyansh Verma',
-    description: 'Explore Divyansh Verma’s web projects. Draw pixel art, share tasks, edit portraits, or download live and static wallpapers from Diwar Kagaz.',
+    description: 'Explore web projects by Divyansh Verma.' + (examples ? ` Try ${examples}.` : ''),
   },
   {
     id: 'contact',

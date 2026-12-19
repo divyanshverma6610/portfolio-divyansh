@@ -1,5 +1,5 @@
 import { home, portfolioPages, socialProfiles, type Page } from './pages';
-import { PROJECTS } from './projects';
+import { PROJECTS, projectsUpdated } from './projects';
 
 const siteUrl = 'https://www.divyanshverma.in/';
 const siteName = 'Divyansh Verma';
@@ -9,7 +9,7 @@ const shareImage = siteUrl + 'divyansh-verma-portfolio.png';
 const homeImage = siteUrl + 'divyansh-verma-starfield.webp';
 const imageAlt = 'Divyansh Verma’s handwritten signature beneath a field of stars';
 // The three entry points share one portfolio. Update only for substantive content changes.
-const lastModified = '2026-12-19';
+const lastModified = projectsUpdated;
 
 export function canonicalUrl(id: Page) {
   return id === 'home' ? siteUrl : siteUrl + id;

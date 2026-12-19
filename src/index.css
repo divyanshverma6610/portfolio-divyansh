@@ -160,6 +160,7 @@ h1, h2, h3 { font: inherit; }
 
 /* Project wheel */
 .projects { position: relative; margin-top: max(9vw,clamp(72px,16svh,180px)); --exit: 0; }
+.empty-wheel { height: 75svh; display: grid; place-items: center; }
 .project-stage { height: 100svh; position: sticky; top: 0; overflow: clip; }
 .project-stage::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -208,7 +209,7 @@ h1, h2, h3 { font: inherit; }
 }
 .projects:not(.entered) .project-stage { visibility: hidden; }
 .project-info {
-  width: min(32%, 54ch); position: absolute; left: 59.5%; top: 50%;
+  overflow-wrap: anywhere; width: min(32%, 54ch); position: absolute; left: 59.5%; top: 50%;
   translate: 0 -50%; --copy: 0;
 }
 .project-info > * {

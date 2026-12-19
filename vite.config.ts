@@ -20,7 +20,8 @@ function startupShell(): Plugin {
     name: "startup-shell",
     transformIndexHtml: {
       order: "post",
-      handler(html, { bundle }) {
+      handler(html, { bundle, path: url }) {
+        if (url === "/admin/index.html") return html;
         const fonts = Object.keys(bundle ?? {})
           .filter(file => /\/(?:archivo-latin-wdth|fragment-mono-latin-400)-normal-[^/]+\.woff2$/.test(file))
           .map(file => `<link rel="preload" as="font" href="/${file}" type="font/woff2" crossorigin>`)
@@ -62,12 +63,21 @@ function prerenderPages(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use((request, _response, next) => {
         const url = new URL(request.url ?? "/", "http://localhost");
+        if (url.pathname === "/admin" || url.pathname === "/admin/") {
+          request.url = "/admin/index.html" + url.search;
+          return next();
+        }
         const id = pageForPath(url.pathname);
         if (id !== "home") request.url = "/" + id + "/index.html" + url.search;
         next();
       });
     },
     configureServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        if (url.pathname === "/admin") request.url = "/admin/index.html" + url.search;
+        next();
+      });
       server.middlewares.use("/sitemap.xml", (_request, response) => {
         response.setHeader("Content-Type", "application/xml; charset=utf-8");
         response.end(sitemapXml());
@@ -105,8 +115,13 @@ function prerenderPages(): Plugin {
 }
 
 export default defineConfig({
-  // Keep the prerendered pages styled even when a route bundle is unavailable.
-  build: { cssCodeSplit: false },
+  // The editor has its own entry, with no scripts or styles added to the portfolio.
+  build: {
+    rollupOptions: { input: {
+      portfolio: path.resolve(__dirname, "index.html"),
+      admin: path.resolve(__dirname, "admin/index.html"),
+    } },
+  },
   plugins: [react(), tailwindcss(), startupShell(), prerenderPages()],
   resolve: {
     alias: {

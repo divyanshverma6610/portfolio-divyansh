@@ -8,9 +8,11 @@ import { smooth } from './horizon';
 const count = PROJECTS.length;
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
-// Repeat the same artwork around the wheel. Only the front set needs tilt.
+// Keep the spacing fixed as projects are added. Recycle just the slot at
+// the back of the wheel when the selection advances by one.
 const cardSize = 320;
-const covers = Array.from({ length: count * 3 }, (_, i) => PROJECTS[i % count]);
+const slots = Array.from({ length: 12 }, (_, i) => i);
+const wrap = (value: number, length: number) => ((value % length) + length) % length;
 
 const stride = .57;
 const lead = .16;
@@ -24,7 +26,16 @@ type ProjectRecordProps = {
   onStep: () => void;
 };
 
-export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordProps) {
+export function ProjectRecord(props: ProjectRecordProps) {
+  if (!count) return (
+    <section id="projects" className="projects empty-wheel" tabIndex={-1}>
+      <h2>No projects published yet</h2>
+    </section>
+  );
+  return <Wheel {...props} />;
+}
+
+function Wheel({ scroll, keyboardActive, onStep }: ProjectRecordProps) {
   const section = useRef<HTMLElement>(null);
   const wheel = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -180,7 +191,7 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
       <h2 id="projects-title" className="sr-only">Projects</h2>
       <nav className="project-fallback" aria-label="Project websites">
         {PROJECTS.map(project => (
-          <a className="orbit-link" key={project.link} href={project.link}>
+          <a className="orbit-link" key={project.cover} href={project.link}>
             <OrbitMark />{project.title}
           </a>
         ))}
@@ -200,9 +211,12 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
           }
         }}>
         <div ref={wheel} className="orbit">
-          {covers.map((project, i) => {
-            const feature = i < count;
-            const selected = i === index;
+          {slots.map(i => {
+            const offset = wrap(i - index + slots.length / 2, slots.length) - slots.length / 2;
+            const item = index + offset;
+            const project = PROJECTS[wrap(item, count)];
+            const feature = item >= 0 && item < count;
+            const selected = offset === 0;
             return (
               <a key={i} className={'sleeve' + (selected ? ' selected' : '')}
                 style={{ width: cardSize, height: cardSize }}
