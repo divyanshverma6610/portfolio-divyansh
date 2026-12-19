@@ -210,20 +210,16 @@ h1, h2, h3 { font: inherit; }
   gap: clamp(56px,7vw,160px); font-size: calc(var(--ui)*1.18); line-height: 1.6;
   padding-bottom: 48px; text-wrap: pretty;
 }
-.directories { display: flex; gap: clamp(36px,7vw,96px); margin-top: 34px; }
-.directories h3 { margin-bottom: 8px; }
-.directories a { display: block; padding: 2px 0; width: fit-content; }
-.underlined { text-underline-offset: 4px; text-decoration: underline; }
+.connect h3 { margin-bottom: 8px; }
+.connect a { display: block; padding: 2px 0; width: fit-content; }
 .sign-off { display: block; margin-top: auto; }
 .colophon { display: flex; align-items: center; justify-content: space-between; gap: 4px 18px; margin-top: 18px; }
 .colophon div { display: flex; gap: 22px; }
 .colophon button { color: var(--paper); }
 .credits > *, .colophon, .sign-off { transition: transform 1.1s var(--ease), opacity .88s var(--ease); }
 .connect { transition-delay: .13s; }
-.directories > div { transition: transform .85s var(--ease) .21s, opacity .8s .21s; }
-.directories > div + div { transition-delay: .3s; }
 .colophon { transition-delay: .42s; }
-.enhanced #contact:not(.entered) :is(.credits > *, .directories > div, .colophon, .sign-off) { transform: translateY(28px); opacity: 0; }
+.enhanced #contact:not(.entered) :is(.credits > *, .colophon, .sign-off) { transform: translateY(28px); opacity: 0; }
 @media (max-width:1000px) {
   .credits { grid-template-columns: 1fr; gap: 24px; max-width: 56ch; }
 }
@@ -231,9 +227,8 @@ h1, h2, h3 { font: inherit; }
   #contact { padding-top: calc(var(--edge) + 56px); }
   #contact { background: linear-gradient(transparent, #10101066 24%, #10101066 40%, transparent 59%); }
   .credits { font-size: var(--ui); }
-  .directories { display: grid; gap: 16px; margin-top: 20px; }
-  .directories > div { display: flex; flex-wrap: wrap; gap: 1px 1.25em; }
-  .directories h3 { flex: 0 0 100%; margin-bottom: 2px; }
+  .connect { display: flex; flex-wrap: wrap; gap: 1px 1.25em; }
+  .connect h3 { flex: 0 0 100%; margin-bottom: 2px; }
   .colophon { font-size: 10px; flex-wrap: wrap; }
   .colophon div button { display: none; }
 }

@@ -1,11 +1,11 @@
 import Lenis from 'lenis';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Atmosphere } from './components/Atmosphere';
 import { Scramble, StarCursor } from './components/StarCursor';
 import { Signature } from './components/Signature';
 import { ProjectRecord } from './components/ProjectRecord';
 import { pageForPath, sections, socialProfiles } from './pages';
-import { PROJECTS } from './projects';
+import { prepareWheelClick, soundtrack } from './soundtrack';
 
 const [linkedIn, gitHub] = socialProfiles;
 const menuItems = [
@@ -20,6 +20,7 @@ export default function App() {
   const sound = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const context = useRef<AudioContext | null>(null);
+  const wheelClick = useRef<Awaited<ReturnType<typeof prepareWheelClick>> | null>(null);
   const meter = useRef<AnalyserNode | null>(null);
   const shortcuts = useRef<HTMLDialogElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -29,7 +30,13 @@ export default function App() {
   const [dial, setDial] = useState(1);
   const drag = useRef(0);
 
-  function scroll(y: number, immediate = false) {
+  const playWheelClick = useCallback(() => {
+    if (!player.current?.paused && !document.hidden && !engine.current?.userData.sectionJump) {
+      wheelClick.current?.play();
+    }
+  }, []);
+
+  function scroll(y: number, immediate = false, sectionJump = false) {
     if (!engine.current) {
       window.scrollTo({ top: y, behavior: 'instant' });
       return;
@@ -38,7 +45,7 @@ export default function App() {
     // override the next native scroll. Wheel gestures retain Lenis damping.
     const screens = Math.abs(window.scrollY - y) / innerHeight;
     engine.current.scrollTo(y, {
-      immediate, force: true, duration: Math.min(1.32, .54 + .23 * screens),
+      immediate, force: true, userData: { sectionJump }, duration: Math.min(1.32, .54 + .23 * screens),
       easing: t => 1 - (1 - t) ** 3 * (1 + 3 * t),
     });
   }
@@ -47,7 +54,7 @@ export default function App() {
     if (!target) return;
     const move = () => {
       target.focus({ preventScroll: true });
-      scroll(target.offsetTop, immediate);
+      scroll(target.offsetTop, immediate, true);
     };
     if (menu.current?.getAttribute('aria-expanded') === 'true') {
       // Re-enable scrolling first. Starting Lenis resets an existing scroll animation.
@@ -75,10 +82,13 @@ export default function App() {
         analyser.fftSize = 128;
         audioCtx.createMediaElementSource(audio).connect(analyser).connect(audioCtx.destination);
         meter.current = analyser;
+        prepareWheelClick(audioCtx).then(click => {
+          if (audioCtx.state !== 'closed') wheelClick.current = click;
+        }).catch(() => { /* Music can still play without the click. */ });
       } catch { /* A plain media element also works without audio analysis. */ }
     }
     context.current?.resume().catch(() => {});
-    audio.volume = .45;
+    audio.volume = .32;
     audio.play().catch(() => { setPlaying(false); setInvited(true); });
   }
 
@@ -130,6 +140,8 @@ export default function App() {
       cancelAnimationFrame(ready);
       engine.current?.destroy();
       context.current?.close();
+      context.current = null;
+      wheelClick.current = null;
       window.removeEventListener('resize', watchSections);
       observe.disconnect();
       write.disconnect();
@@ -176,11 +188,11 @@ export default function App() {
       <a className="skip" href="#projects" onClick={e => { e.preventDefault(); navigate('projects'); }}>Skip to projects</a>
       <Atmosphere meter={meter} />
       <div className="grain" aria-hidden="true" />
-      <audio src="/music/boom-shaka.mp3" preload="none" ref={player} loop
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <audio src={soundtrack.audio} preload="none" ref={player} loop
+        onPlaying={() => setPlaying(true)} onPause={() => { setPlaying(false); wheelClick.current?.stop(); }} />
       <header className={'topbar' + (active === 'home' ? '' : ' over-content')}>
         <button className="sound" type="button" ref={sound} onClick={toggleSound}
-          aria-pressed={playing} aria-label="Sound, Boom Shaka by KR$NA">
+          aria-pressed={playing} aria-label={'Sound, ' + soundtrack.credit}>
           <span aria-hidden="true" className="equalizer"><i/><i/><i/><i/><i/></span>
           Sound {playing ? 'on' : 'off'}
         </button>
@@ -226,7 +238,7 @@ export default function App() {
           </button>
           <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
         </section>
-        <ProjectRecord scroll={scroll} keyboardActive={active === 'projects' && !open} />
+        <ProjectRecord scroll={scroll} onStep={playWheelClick} keyboardActive={active === 'projects' && !open} />
       </main>
 
       <footer id="contact" tabIndex={-1} inert={open}>
@@ -234,23 +246,18 @@ export default function App() {
         <div className="credits">
           <p>I’m Divyansh Verma, a web developer based in Mathura, India. I build tools for making things on the web, from drawing a single tile on a shared canvas to turning a portrait into a halftone print.</p>
           <div className="connect">
-            <p>For project inquiries <a href={linkedIn.href} target="_blank" rel="noreferrer" className="underlined"><Scramble text="message me on LinkedIn"/> ↗</a></p>
-            <div className="directories">
-              <div>
-                <h3 className="muted">Projects</h3>
-                {PROJECTS.map(p => <a key={p.title} href={p.link} target="_blank" rel="noreferrer"><Scramble text={p.title}/> ↗</a>)}
-              </div>
-              <div>
-                <h3 className="muted">Find me</h3>
-                {[gitHub,linkedIn].map(profile => <a key={profile.label} href={profile.href} target="_blank" rel="noreferrer"><Scramble text={profile.label}/> ↗</a>)}
-              </div>
-            </div>
+            <h3 className="muted">Find me</h3>
+            {[gitHub, linkedIn].map(profile => (
+              <a key={profile.label} href={profile.href} target="_blank" rel="noreferrer">
+                <Scramble text={profile.label}/> ↗
+              </a>
+            ))}
           </div>
         </div>
         <a href="#home" className="sign-off" aria-label="Back to top" data-hint="Back to top"
           onClick={event => { event.preventDefault(); navigate('home'); }}><Signature animate /></a>
         <div className="colophon">
-          <span>Sound <button type="button" onClick={toggleSound} aria-pressed={playing}><Scramble text="Boom Shaka · KR$NA"/></button></span>
+          <span>Sound <button type="button" onClick={toggleSound} aria-pressed={playing}><Scramble text={soundtrack.credit}/></button></span>
           <div><button type="button" onClick={() => shortcuts.current?.showModal()}><Scramble text="Shortcuts" /></button>
           <span>© {new Date().getFullYear()} Divyansh Verma</span></div>
         </div>

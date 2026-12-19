@@ -34,8 +34,6 @@
   background: #171719;
 }
 
-.record-artwork { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
-
 .record-disc::after {
   content: '';
   position: absolute;

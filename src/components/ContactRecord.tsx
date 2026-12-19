@@ -1,12 +1,6 @@
 import { useRef, useState } from 'react';
+import { soundtrack } from '../soundtrack';
 import './ContactRecord.css';
-
-const track = {
-  title: 'Boom Shaka',
-  artists: 'KR$NA & Dhanda Nyoliwala',
-  audio: '/music/boom-shaka.mp3',
-  cover: '/music/boom-shaka-cover.webp',
-};
 
 export default function ContactRecord() {
   const audio = useRef<HTMLAudioElement>(null);
@@ -31,7 +25,7 @@ export default function ContactRecord() {
 
   return (
     <section className="contact-record" aria-label="Music player" data-playback={state} data-silent-controls>
-      <audio ref={audio} src={track.audio} preload="none"
+      <audio ref={audio} src={soundtrack.audio} preload="none"
         onPlay={() => setState('loading')} onPlaying={() => setState('playing')}
         onWaiting={event => { if (!event.currentTarget.paused) setState('loading'); }}
         onPause={() => setState('paused')} onEnded={() => setState('paused')}
@@ -39,14 +33,13 @@ export default function ContactRecord() {
       <button type="button" className="record-switch" onClick={toggle}>
         <span className="record-deck" aria-hidden="true">
           <span className="record-disc">
-            <img className="record-artwork" src={track.cover} alt="" width="544" height="544" draggable={false} />
             <span className="record-hub" />
           </span>
           <span className="record-arm" />
         </span>
         <span className="record-details">
           <strong>Click the Record to {action}</strong>
-          <span className="record-credit">{track.title} · {track.artists}</span>
+          <span className="record-credit">{soundtrack.credit}</span>
         </span>
       </button>
       {state === 'error' && <span role="status" className="record-error">Audio couldn’t play. Press Play to retry.</span>}

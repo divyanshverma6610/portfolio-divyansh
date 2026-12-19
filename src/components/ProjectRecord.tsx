@@ -36,9 +36,10 @@ function tilt(event: PointerEvent<HTMLElement>) {
 type ProjectRecordProps = {
   scroll: (y: number) => void;
   keyboardActive: boolean;
+  onStep: () => void;
 };
 
-export function ProjectRecord({ scroll, keyboardActive }: ProjectRecordProps) {
+export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordProps) {
   const section = useRef<HTMLElement>(null);
   const wheel = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -89,6 +90,8 @@ export function ProjectRecord({ scroll, keyboardActive }: ProjectRecordProps) {
       if (Math.abs(target - progress) < .0005) progress = target;
       const active = Math.round(progress);
       if (last !== active) {
+        // Follow the cover changing at the front, ignoring initial layout and resizes.
+        if (last >= 0 && lastScroll !== -Infinity && distance >= 0 && distance <= travel) onStep();
         setIndex(active);
         last = active;
         visibility = 0;
@@ -167,7 +170,7 @@ export function ProjectRecord({ scroll, keyboardActive }: ProjectRecordProps) {
       window.removeEventListener('scroll', onScroll);
       reduced.removeEventListener('change', schedule);
     };
-  }, []);
+  }, [onStep]);
 
   const startTouch = useRef<{ x: number; y: number } | null>(null);
   return (
