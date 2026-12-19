@@ -1,102 +1,170 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { createHorizon, smooth } from './horizon';
 
-// A tiny perspective field. The haze is CSS so the canvas only draws the moving lights.
+// Projected home coordinates, apparent radius (per thousand), distance.
+// Nearby stars cross the lens first. The far ones linger behind the wheel.
 const lights = [
-  [0.02,.37,17], [.12,.22,8], [.19,.55,6], [.25,.47,24], [.32,.6,7],
-  [.36,.49,15], [.43,.59,9], [.49,.53,12], [.51,.47,16], [.59,.24,20],
-  [.66,.43,10], [.7,.58,6], [.78,.4,9], [.84,.6,13], [.91,.37,20],
-  [.98,.28,34], [.27,.29,10], [.56,.6,5], [.39,.38,5], [.08,.46,10],
+  [.17,.45,5,1.5], [.26,.44,5,2.6], [.295,.49,7,1.1], [.235,.57,9,1.6],
+  [.33,.50,6,2.1], [.355,.49,10,1.23], [.375,.54,7,1.7], [.41,.59,3,2.95],
+  [.64,.54,10,1.52], [.72,.52,6,2.6], [.78,.58,9,1.27], [.89,.53,9,1.7],
+  [.13,.59,3,3.2], [.53,.49,4,3.85], [.69,.42,4,3.1], [.39,.37,4,2.6],
 ];
+
+// Bake the lens bloom and the two focal planes once. Interpolating sprites
+// avoids running a blur filter on a full-screen canvas every frame.
+function makeSprite(sharp: boolean) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.translate(128, 128);
+  const halo = ctx.createRadialGradient(0,0,0,0,0,128);
+  halo.addColorStop(0, '#fff');
+  halo.addColorStop(.1, sharp ? '#ffffffc0' : '#ffffff9a');
+  halo.addColorStop(.22, sharp ? '#ffffff64' : '#ffffff23');
+  halo.addColorStop(.48, '#ffffff19');
+  halo.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-128, -128, 256, 256);
+  if (sharp) {
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 10; i++) {
+      const angle = i * Math.PI / 5 - Math.PI / 2;
+      const r = i % 2 ? 9.8 : 21;
+      ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+    }
+    ctx.fill();
+  }
+  return canvas;
+}
 
 export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const surface = canvas.current!;
-    const canvasContext = surface.getContext('2d');
-    if (!canvasContext) return;
-    const ctx = canvasContext;
+    const starContext = surface.getContext('2d');
+    const skyContext = sky.current!.getContext('2d', { alpha: false });
+    if (!starContext || !skyContext) return;
+    const ctx = starContext;
+    const home = document.getElementById('home')!;
+    const horizon = createHorizon(skyContext);
+    const sharp = makeSprite(true), soft = makeSprite(false);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const star = new Path2D();
-    for (let i = 0; i < 10; i++) {
-      const angle = i * Math.PI / 5 - Math.PI / 2;
-      const r = i % 2 ? .45 : 1;
-      star.lineTo(r * Math.cos(angle), r * Math.sin(angle));
-    }
-    star.closePath();
-    let width = 0, height = 0, frame = 0, last = 0, time = 0;
-    let px = 0, py = 0, dx = 0, dy = 0, level = 0;
     const spectrum = new Uint8Array(64);
-    const stage = surface.parentElement!;
+    const projects = document.getElementById('projects')!;
+    const footer = document.getElementById('contact')!;
+    let width = 0, height = 0, frame = 0, last = 0, time = 0, skyTime = 0;
+    let start = 0, end = 0, camera = 0;
+    let px = 0, py = 0, dx = 0, dy = 0, level = 0;
 
     function follow(event: PointerEvent) {
+      if (event.pointerType === 'touch') return;
       px = event.clientX / width - .5;
       py = event.clientY / height - .5;
     }
 
     function render(now: number) {
       frame = 0;
-      if (!motion.matches && !document.hidden) frame = requestAnimationFrame(render);
-      if (now && now - last < (width < 700 ? 32 : 23)) return;
-      if (!motion.matches) time += Math.min(60, Math.max(0, now - last)) / 1000;
+      const still = motion.matches;
+      const dt = still || !last ? 0 : Math.min(.06, (now - last) / 1000);
       last = now;
-      dx += (px - dx) * .07;
-      dy += (py - dy) * .07;
-      const travel = window.scrollY / height;
-      const inProjects = Math.min(1, Math.max(0, travel - .22),
-        Math.max(0, (document.documentElement.scrollHeight - window.scrollY - height) / height));
-      if (meter.current && !motion.matches) {
+      time += dt;
+      const ease = 1 - Math.exp(-7 * dt);
+      dx += (px - dx) * ease;
+      dy += (py - dy) * ease;
+      const scroll = Math.max(0, window.scrollY);
+      camera += (scroll - camera) * (1 - Math.exp(-15 * dt));
+      const travel = still ? 0 : camera / start;
+      const illuminated = travel > .065 && travel < 1.08;
+      if (home.classList.contains('luminous') !== illuminated) home.classList.toggle('luminous', illuminated);
+      const contact = still ? 0 : smooth(1 - (end - camera) / height);
+      const blur = smooth((travel - .32) / .61) * (1 - contact);
+      const speed = Math.min(1, Math.abs(scroll - camera) / (height * .23));
+      if (meter.current && !still) {
         meter.current.getByteFrequencyData(spectrum);
-        level += ((spectrum[1] + spectrum[3]) / 510 - level) * .27;
+        level += ((spectrum[1] + spectrum[3]) / 510 - level) * ease;
       } else level = 0;
-      const focus = motion.matches ? 0 : 1 - inProjects;
-      const clearance = Math.min(1, Math.max(0, travel - 2.95));
-      stage.style.setProperty('--focus', String(focus));
-      stage.style.setProperty('--energy', level.toFixed(2));
+      if (now >= skyTime || still) {
+        const light = Math.min(1, level + speed * .52 + .29 * smooth(travel * 5));
+        horizon.paint(time, travel, blur, contact, light * (1 - .85 * blur) * (1 - contact));
+        skyTime = now + 1000 / (width < 700 ? 24 : 30) - 1;
+      }
+
+      const zoom = .62 * smooth(travel / 1.2) + Math.max(0, travel - 1) * 1.08;
+      const scale = Math.max(width, height * .92) / 1000;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = '#fffefa';
-      ctx.shadowColor = 'rgba(255,255,255,.86)';
-      for (let i = 0; i < lights.length; i++) {
-        const [u,v,size] = lights[i];
-        const z = (time * .02 + i * .376) % 1;
-        const depth = .68 + .64 * z;
-        const x = ((u - .5) * depth + .5 + Math.sin(time * .18 + i) * .047
-          + dx * size * .003) * width;
-        const y = ((v - .44) * depth + .44 + Math.cos(time * .25 + i * 4) * .024
-          + clearance * .135 + dy * size * .003 + .024 * Math.sin(travel * 2 + i)) * height;
-        const alpha = (.72 + .26 * Math.sin(time * 1.5 + i)) * Math.min(1,z * 6 + .2,(1-z) * 6);
-        const r = size * depth * Math.min(1.35, width / 1330 + .16) * (.57 + level * .13);
+
+      function star(i: number, u: number, v: number, size: number, z: number, opacity: number) {
+        const depth = z - zoom * (1 - contact);
+        if (depth <= .04) return;
+        const projection = z / depth;
+        const drift = time * .19 + i * 1.2;
+        const x = .5 + (u - .5 + .018 * Math.sin(drift) + .063 * dx / z) * projection;
+        const y = .5 + (v - .5 + .017 * Math.cos(drift * .86) + .045 * dy / z) * projection
+          + .074 * contact - .032 * Math.sin(travel * 3);
+        if (x < -.32 || x > 1.32 || y < -.32 || y > 1.32) return;
+        const r = size * scale * projection * (1 + level * .14);
+        const pulse = .86 + .14 * Math.cos(time * 1.2 + i * 4);
+        const fade = smooth(depth / .34) * (width < 800 ? .28 + .72 * smooth(Math.abs(y - .48) * 12) : 1);
+        const brightness = pulse * opacity * fade;
+        const radius = Math.min(width * .65, r * 6);
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(time * (i % 2 ? .31 : -.23) + i * 1.6 + travel * .48);
-        ctx.scale(r,r);
-        ctx.shadowBlur = r * (1.25 + level);
-        const promptDistance = Math.abs(y / height - .48);
-        const fade = width < 800 && travel < .4 ? Math.min(1, .13 + promptDistance * 11) : 1;
-        ctx.globalAlpha = alpha * fade;
-        ctx.fill(star);
+        ctx.translate(x * width, y * height);
+        if (blur < 1) {
+          ctx.globalAlpha = brightness * (1 - blur);
+          ctx.rotate(time * (i % 2 ? .19 : -.23) + i * 1.6 + travel * .52);
+          ctx.drawImage(sharp, -radius, -radius, radius*2, radius*2);
+        }
+        if (blur > 0) {
+          const b = Math.max(scale * 58, radius * 1.2);
+          ctx.globalAlpha = brightness * blur * .76;
+          ctx.drawImage(soft, -b, -b, b*2, b*2);
+        }
         ctx.restore();
       }
+
+      lights.forEach(([x,y,r,z], i) => {
+        star(i, x, y, r, z, (i >= 12 ? .2 + .47 * blur : 1) * (1 - contact));
+        if (contact > 0 && i % 2 === 0) {
+          star(i, 1 - x, y, r, z, contact * (i >= 12 ? .24 : .94));
+        }
+      });
+      // A single near light approaches and glides past the camera at a time.
+      const pass = (time / 19 + .39) % 1;
+      const approach = 1 / (1 - .94 * pass);
+      star(16, .5 + .089 * approach, .5 - .038 * approach, 10.8 * approach, .85,
+        smooth(pass * 5) * (1 - contact));
+
+      if (!still && !document.hidden) frame = requestAnimationFrame(render);
     }
 
     function resize() {
       cancelAnimationFrame(frame);
       width = surface.clientWidth;
       height = surface.clientHeight;
-      const dpr = Math.min(1.6, window.devicePixelRatio);
+      if (!width || !height || document.hidden) return;
+      start = projects.offsetTop || height;
+      end = footer.offsetTop;
+      const dpr = Math.min(1.5, window.devicePixelRatio, 1536 / Math.max(width, height));
       surface.width = Math.round(width * dpr);
       surface.height = Math.round(height * dpr);
       ctx.scale(dpr,dpr);
-      render(0);
+      horizon.resize(width / height);
+      last = skyTime = 0;
+      camera = motion.matches ? 0 : window.scrollY;
+      render(performance.now());
     }
-    resize();
-    window.addEventListener('resize', resize);
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(surface);
+    observer.observe(projects);
     motion.addEventListener('change', resize);
     document.addEventListener('visibilitychange', resize);
     window.addEventListener('pointermove', follow, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
+      observer.disconnect();
       motion.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', resize);
       window.removeEventListener('pointermove', follow);
@@ -105,7 +173,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
 
   return (
     <div className="atmosphere" aria-hidden="true">
-      <div className="mist" />
+      <canvas ref={sky} />
       <canvas ref={canvas} />
     </div>
   );

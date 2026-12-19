@@ -3,19 +3,22 @@ html.loading { overflow: hidden; }
 #portfolio-startup {
   position: fixed; inset: 0; z-index: 100; background: #000;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity .42s ease-out, visibility 0s .42s;
+  transition: opacity .85s ease-in-out, visibility 0s .85s;
   display: grid; place-items: center;
 }
 .loading #portfolio-startup { visibility: visible; opacity: 1; transition: none; pointer-events: auto; }
-#portfolio-startup div { width: min(34vmin,260px); aspect-ratio: 1; position: relative; }
+#portfolio-startup div { width: min(34svh, 52vw); aspect-ratio: 1; position: relative;
+  transition: transform .95s cubic-bezier(.55,0,.36,1); transform: rotate(49deg) scale(1.75);
+}
+.loading #portfolio-startup div { transform: none; transition: none; }
 #portfolio-startup span { position: absolute; inset: 0; }
 #portfolio-startup i {
-  display: block; width: 14px; height: 14px; margin: -7px auto 0; background: currentColor;
+  display: block; width: clamp(10px,1.55vmin,18px); aspect-ratio: 1; margin: 0 auto; translate: 0 -50%; background: currentColor;
   clip-path: polygon(50% 0,62% 33%,98% 35%,70% 57%,79% 91%,50% 71%,21% 91%,30% 57%,2% 35%,38% 33%);
-  animation: kindle .45s cubic-bezier(.22,1,.36,1) backwards;
+  animation: kindle .34s cubic-bezier(.22,1,.36,1) backwards;
 }
 @keyframes kindle { from { opacity: 0; transform: scale(.35) rotate(-35deg); } }
 @media (prefers-reduced-motion: reduce) {
   #portfolio-startup i { animation: none; }
-  #portfolio-startup { transition: none; }
+  #portfolio-startup, #portfolio-startup div { transition: none; }
 }

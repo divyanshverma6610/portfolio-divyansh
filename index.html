@@ -11,11 +11,20 @@
       const start = performance.now();
       root.classList.add('loading');
       function reveal() {
+        if (!root.classList.contains('loading')) return;
         root.classList.remove('loading');
-        setTimeout(() => document.getElementById('portfolio-startup')?.remove(), 450);
+        document.dispatchEvent(new Event('promptchange'));
+        window.removeEventListener('wheel', reveal);
+        window.removeEventListener('pointerdown', reveal);
+        window.removeEventListener('keydown', reveal);
+        setTimeout(() => document.getElementById('portfolio-startup')?.remove(), 900);
       }
       document.addEventListener('portfolio-page-ready', () => {
-        const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1050;
+        if (!root.classList.contains('loading')) return;
+        const duration = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.pathname !== '/' ? 0 : 1450;
+        window.addEventListener('wheel', reveal, { passive: true });
+        window.addEventListener('pointerdown', reveal);
+        window.addEventListener('keydown', reveal);
         setTimeout(reveal, Math.max(0, duration - (performance.now() - start)));
       }, { once: true });
       // Never leave the loader over the prerendered site on a failed connection.

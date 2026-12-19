@@ -30,8 +30,17 @@ export default function App() {
   const drag = useRef(0);
 
   function scroll(y: number, immediate = false) {
-    if (engine.current) engine.current.scrollTo(y, { immediate, force: true });
-    else window.scrollTo({ top: y, behavior: 'instant' });
+    if (!engine.current) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      return;
+    }
+    // Give links a definite end so an almost-stationary easing tail can't
+    // override the next native scroll. Wheel gestures retain Lenis damping.
+    const screens = Math.abs(window.scrollY - y) / innerHeight;
+    engine.current.scrollTo(y, {
+      immediate, force: true, duration: Math.min(1.32, .54 + .23 * screens),
+      easing: t => 1 - (1 - t) ** 3 * (1 + 3 * t),
+    });
   }
   function jump(id: string, immediate = false) {
     const target = document.getElementById(id);
@@ -77,7 +86,7 @@ export default function App() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function configure() {
       engine.current?.destroy();
-      engine.current = reduced.matches ? null : new Lenis({ autoRaf: true, lerp: .11, smoothWheel: true });
+      engine.current = reduced.matches ? null : new Lenis({ autoRaf: true, lerp: .092, smoothWheel: true });
     }
     function restore(event?: PopStateEvent) {
       const hash = location.hash.slice(1);
@@ -86,16 +95,31 @@ export default function App() {
     }
     const projects = document.getElementById('projects')!;
     const contact = document.getElementById('contact')!;
-    const observe = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      }
-    }, { rootMargin: '-42% 0px -42% 0px' });
-    [document.getElementById('home')!, projects, contact].forEach(el => observe.observe(el));
+    // IntersectionObserver percentage margins are relative to width, even
+    // vertically. Use viewport height for the active section on wide screens.
+    let observe: IntersectionObserver;
+    function watchSections() {
+      observe?.disconnect();
+      const inset = -Math.floor(innerHeight * .49) + 'px';
+      observe = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      }, { rootMargin: inset + ' 0px' });
+      [document.getElementById('home')!, projects, contact].forEach(el => observe.observe(el));
+    }
+    watchSections();
+    window.addEventListener('resize', watchSections);
     const reveal = new IntersectionObserver(entries => {
       contact.classList.toggle('entered', entries[0].isIntersecting);
     }, { threshold: .07 });
     reveal.observe(contact);
+    const write = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      contact.classList.add('written');
+      write.disconnect();
+    });
+    write.observe(contact.querySelector('.sign-off')!);
     configure();
     document.documentElement.classList.add('enhanced');
     restore();
@@ -106,7 +130,9 @@ export default function App() {
       cancelAnimationFrame(ready);
       engine.current?.destroy();
       context.current?.close();
+      window.removeEventListener('resize', watchSections);
       observe.disconnect();
+      write.disconnect();
       reveal.disconnect();
       reduced.removeEventListener('change', configure);
       window.removeEventListener('popstate', restore);
@@ -197,7 +223,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main inert={open}>
+      <main inert={open} className={playing ? 'playing' : undefined}>
         <section id="home" className="intro" tabIndex={-1}>
           <button className="listen" aria-label={invited ? 'Turn the sound on' : 'Scroll to projects'}
             onClick={() => invited ? toggleSound() : navigate('projects')}>
@@ -227,7 +253,7 @@ export default function App() {
           </div>
         </div>
         <a href="#home" className="sign-off" aria-label="Back to top" data-hint="Back to top"
-          onClick={event => { event.preventDefault(); navigate('home'); }}><Signature /></a>
+          onClick={event => { event.preventDefault(); navigate('home'); }}><Signature animate /></a>
         <div className="colophon">
           <span>Sound <button type="button" onClick={toggleSound} aria-pressed={playing}><Scramble text="Boom Shaka · KR$NA"/></button></span>
           <div><button type="button" onClick={() => shortcuts.current?.showModal()}><Scramble text="Shortcuts" /></button>
