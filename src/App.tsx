@@ -268,10 +268,10 @@ export default function App() {
         <h2 className="sr-only">Contact Divyansh Verma</h2>
         <div className="credits">
           <div className="bio">
-            <p>I’m Divyansh Verma, a web developer in India. I build tools for pixel art and photography.</p>
+            <p>I’m Divyansh. I love chess, music, and stories that stay with me long after they end. Still figuring life out, learning to believe in myself, and hoping to be someone who makes others believe in themselves too.</p>
             <figure>
-              <blockquote>“Whatever happens, happens.”</blockquote>
-              <figcaption>Spike Spiegel · Cowboy Bebop</figcaption>
+              <blockquote>“Believe in the me that believes in you.”</blockquote>
+              <figcaption>— Kamina, <cite>Gurren Lagann</cite></figcaption>
             </figure>
           </div>
           <div className="connect">
