@@ -73,7 +73,7 @@ function ContactSlip({ linksActive }: { linksActive: boolean }) {
       <h2>Divyansh Verma</h2>
       <p className="receipt-role">Developer</p>
       <dl className="receipt-details">
-        <div><dt>Based in</dt><dd>Mathura, Uttar Pradesh</dd></div>
+        <div><dt>Based in</dt><dd>India</dd></div>
         <div><dt>Availability</dt><dd>Open to opportunities</dd></div>
       </dl>
       <dl className="receipt-links">

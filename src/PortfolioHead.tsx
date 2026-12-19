@@ -29,9 +29,9 @@ const person = {
   familyName: 'Verma',
   alternateName: 'Divyansh',
   url: siteUrl,
-  description: 'Web developer based in Mathura, Uttar Pradesh.',
+  description: 'Web developer based in India.',
   jobTitle: 'Web Developer',
-  homeLocation: { '@type': 'Place', name: 'Mathura, Uttar Pradesh, India' },
+  homeLocation: { '@type': 'Country', name: 'India' },
   sameAs: socialProfiles.map(profile => profile.href),
 };
 
@@ -92,7 +92,7 @@ export function PortfolioHead({ page }: { page: typeof portfolioPages[number] })
       <meta property="og:image" content={siteUrl + 'portfolio-preview.png'} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="Divyansh Verma, web developer in Mathura" />
+      <meta property="og:image:alt" content="Divyansh Verma, web developer in India" />
       <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify(schema).replace(/</g, '\\u003c'),

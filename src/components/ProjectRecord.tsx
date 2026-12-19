@@ -1,18 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PROJECTS } from '../projects';
+import TiltedCard, { TiltedCardLayer } from './TiltedCard';
+import { OrbitMark } from './OrbitMark';
+import { Scramble } from './StarCursor';
 import { smooth } from './horizon';
 
 const count = PROJECTS.length;
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
 // Four featured covers and eight detail crops keep the far side of the wheel filled.
+const cardSize = 320;
 const covers = Array.from({ length: count * 3 }, (_, i) => {
   const index = i % count;
   const project = PROJECTS[index];
   const feature = i < count;
+  const detail = project.src.replace('portraitify.webp', 'portraitify-416.webp');
   return {
     index, feature,
-    src: feature ? project.cover : project.src.replace('portraitify.webp', 'portraitify-416.webp'),
+    src: feature ? project.cover : detail,
+    fallback: feature ? detail : project.cover,
     zoom: i < count * 2 ? 1 : 2.7,
   };
 });
@@ -22,16 +28,6 @@ const lead = .16;
 const travel = lead * 2 + (count - 1) * stride;
 // Hold the wheel briefly as the last cover starts to drift away.
 const scrollSpan = travel + .32;
-
-function tilt(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const el = event.currentTarget;
-  const box = el.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width;
-  const y = (event.clientY - box.top) / box.height;
-  el.style.setProperty('--tilt', 'rotateX(' + (10 - 20*y) + 'deg) rotateY(' + (20*x - 10) + 'deg)');
-  el.style.setProperty('--hotspot', x*100 + '% ' + y*100 + '%');
-}
 
 type ProjectRecordProps = {
   scroll: (y: number) => void;
@@ -57,7 +53,8 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
     function navigate(event: KeyboardEvent) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      if (event.target instanceof Element && event.target.closest('dialog')) return;
+      if (document.documentElement.classList.contains('loading') ||
+          (event.target instanceof Element && event.target.closest('dialog'))) return;
       event.preventDefault();
       choose((index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count);
     }
@@ -75,8 +72,10 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
     let pending = 0, last = -1, previousFrame = 0, lastScroll = 0;
     let progress = 0, visibility = 0;
     let height = 0, width = 0, start = 0, unit = 0;
+    let lastProgress = -1, lastEntrance = -1, lastExit = -1;
     function paint(now: number) {
       pending = 0;
+      if (!unit) return;
       const distance = (window.scrollY - start) / unit;
       const position = clamp((distance - lead) / stride, count - 1);
       // Follow a continuous gesture, then ease into the closest slot even
@@ -117,6 +116,11 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
       if (!reduced.matches && (progress !== target || visibility !== visible || awaitingSnap)) schedule();
       info.style.setProperty('--copy', String(visibility));
       info.style.pointerEvents = visibility < .1 ? 'none' : '';
+      // The copy can still be fading after the wheel has come to rest.
+      if (progress === lastProgress && entrance === lastEntrance && exit === lastExit) return;
+      lastProgress = progress;
+      lastEntrance = entrance;
+      lastExit = exit;
       ring.style.setProperty('--exit', String(exit));
       ring.style.opacity = String(smooth(entrance * 3) * smooth((1 - exit) * 1.65));
       ring.style.pointerEvents = entrance < .1 || exit > .52 ? 'none' : '';
@@ -137,7 +141,7 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
         const cx = centerX + Math.cos(theta) * orbit;
         const cy = centerY + Math.sin(theta) * orbit;
         el.style.transform = 'translate3d(' + (cx - size/2) + 'px,' + (cy - size/2)
-          + 'px,0) scale(' + size / 256 + ')';
+          + 'px,0) scale(' + size / cardSize + ')';
         const layer = String(Math.round(depth * 100));
         if (el.style.zIndex !== layer) el.style.zIndex = layer;
       });
@@ -150,6 +154,7 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
       schedule();
     }
     function measure() {
+      lastProgress = -1;
       start = reel.offsetTop;
       width = ring.clientWidth;
       height = ring.clientHeight;
@@ -172,11 +177,25 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
     };
   }, [onStep]);
 
+  useEffect(() => {
+    const ring = wheel.current!;
+    if (ring.contains(document.activeElement) && document.activeElement?.matches(':focus-visible')) {
+      ring.querySelector<HTMLElement>('.selected')?.focus({ preventScroll: true });
+    }
+  }, [index]);
+
   const startTouch = useRef<{ x: number; y: number } | null>(null);
   return (
     <section ref={section} className="projects" id="projects" aria-labelledby="projects-title"
       tabIndex={-1} style={{ height: (100 + scrollSpan * 100) + 'svh' }}>
       <h2 id="projects-title" className="sr-only">Projects</h2>
+      <nav className="project-fallback" aria-label="Project websites">
+        {PROJECTS.map(project => (
+          <a className="orbit-link" key={project.link} href={project.link}>
+            <OrbitMark />{project.title}
+          </a>
+        ))}
+      </nav>
       <div className="project-stage"
         onTouchStart={e => { startTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchCancel={() => { startTouch.current = null; }}
@@ -186,31 +205,45 @@ export function ProjectRecord({ scroll, keyboardActive, onStep }: ProjectRecordP
           const dy = e.changedTouches[0].clientY - startTouch.current.y;
           startTouch.current = null;
           if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+            // A swipe changes the selection without following the link underneath.
+            if (e.cancelable) e.preventDefault();
             choose((index + (dx < 0 ? 1 : -1) + count) % count);
           }
         }}>
-        <div ref={wheel} className="orbit" aria-hidden="true">
-          {covers.map(({ index: item, feature, src, zoom }, i) => {
+        <div ref={wheel} className="orbit">
+          {covers.map(({ index: item, feature, src, fallback, zoom }, i) => {
             const project = PROJECTS[item];
             const selected = item === index && feature;
             return (
               <a key={i} className={'sleeve' + (selected ? ' selected' : '')}
-                tabIndex={-1} href={project.link} target="_blank" rel="noopener noreferrer"
-                draggable={false}
-                onPointerMove={tilt} onClick={e => {
-                  if (!selected) { e.preventDefault(); choose(item); }
-                }}>
-                <span className="art">
-                  <img src={src} alt="" width={627} height={627} draggable={false} decoding="async"
-                    style={{ transform: 'scale(' + zoom + ')' }} />
-                </span>
+                style={{ width: cardSize, height: cardSize }}
+                aria-label={project.title} aria-hidden={!feature} tabIndex={selected ? 0 : -1}
+                href={project.link} target="_blank" rel="noopener noreferrer" draggable={false}
+                data-fallback={fallback} data-hint={selected ? undefined : project.title}>
+                {feature ? (
+                  <TiltedCard imageSrc={src} altText={project.imageAlt} captionText={project.title}
+                    containerHeight={cardSize} containerWidth={cardSize}
+                    imageHeight={cardSize} imageWidth={cardSize} radius="var(--sleeve-radius)"
+                    rotateAmplitude={12} scaleOnHover={1.05} glare={0.5} shadow={0.5}
+                    flipOnClick={false} gyroscope={false} intro={false} showTooltip={false}>
+                    <TiltedCardLayer depth={30}><OrbitMark /></TiltedCardLayer>
+                  </TiltedCard>
+                ) : (
+                  <span className="art">
+                    <img src={src} alt="" width={cardSize} height={cardSize} draggable={false}
+                      decoding="async" style={{ transform: 'scale(' + zoom + ')' }} />
+                  </span>
+                )}
               </a>
             );
           })}
         </div>
         <div className="project-info" aria-live="polite" aria-atomic="true">
-          <h3><a href={current.link} target="_blank" rel="noopener noreferrer">{current.title}</a></h3>
+          <h3>{current.title}</h3>
           <p>{current.description}</p>
+          <a className="orbit-link" href={current.link} target="_blank" rel="noopener noreferrer">
+            <OrbitMark /><Scramble text={current.action} />
+          </a>
         </div>
       </div>
     </section>

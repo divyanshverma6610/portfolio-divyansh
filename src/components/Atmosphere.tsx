@@ -68,6 +68,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
     const footer = document.getElementById('contact')!;
     let width = 0, height = 0, frame = 0, last = 0, time = 0, skyTime = 0;
     let start = 0, end = 0, camera = 0;
+    let loading = document.documentElement.classList.contains('loading');
     let px = 0, py = 0, dx = 0, dy = 0, level = 0;
 
     function follow(event: PointerEvent) {
@@ -150,7 +151,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
       star(lights.length, .5 + .089 * approach, .5 - .038 * approach, 10.8 * approach, .85,
         smooth(pass * 5) * (1 - contact));
 
-      if (!still && !document.hidden) frame = requestAnimationFrame(render);
+      if (!loading && !still && !document.hidden) frame = requestAnimationFrame(render);
     }
 
     function resize() {
@@ -160,16 +161,27 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
       if (!width || !height || document.hidden) return;
       start = projects.offsetTop || height;
       end = footer.offsetTop;
-      const dpr = Math.min(1.5, window.devicePixelRatio, 1536 / Math.max(width, height));
+      // Preserve fine points on high-density displays with a bounded pixel budget.
+      const dpr = Math.min(2, window.devicePixelRatio, Math.sqrt(2_600_000 / (width * height)));
       surface.width = Math.round(width * dpr);
       surface.height = Math.round(height * dpr);
       ctx.scale(dpr,dpr);
-      horizon.resize(width / height);
+      horizon.resize(width / height, width < 700 ? 244 : 300);
       last = skyTime = 0;
       camera = motion.matches ? 0 : window.scrollY;
       render(performance.now());
     }
 
+    // Paint behind the loader once. Resume on the correct section even if
+    // a direct link restored its scroll position while artwork was loading.
+    function reveal() {
+      loading = false;
+      camera = motion.matches ? 0 : window.scrollY;
+      last = skyTime = 0;
+      cancelAnimationFrame(frame);
+      render(performance.now());
+    }
+    document.addEventListener('portfolio-reveal', reveal);
     const observer = new ResizeObserver(resize);
     observer.observe(surface);
     observer.observe(projects);
@@ -179,6 +191,7 @@ export function Atmosphere({ meter }: { meter: RefObject<AnalyserNode | null> })
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      document.removeEventListener('portfolio-reveal', reveal);
       motion.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', resize);
       window.removeEventListener('pointermove', follow);

@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Atmosphere } from './components/Atmosphere';
 import { Scramble, StarCursor } from './components/StarCursor';
 import { Signature } from './components/Signature';
+import { OrbitMark } from './components/OrbitMark';
 import { PageScrollbar } from './components/PageScrollbar';
 import { ProjectRecord } from './components/ProjectRecord';
 import { pageForPath, sections, socialProfiles } from './pages';
+import { preparePortfolio } from './startup';
 import { prepareWheelClick, soundtrack } from './soundtrack';
 
 const [linkedIn, gitHub] = socialProfiles;
@@ -148,8 +150,13 @@ export default function App() {
     restore();
     reduced.addEventListener('change', configure);
     window.addEventListener('popstate', restore);
-    const ready = requestAnimationFrame(() => document.dispatchEvent(new Event('portfolio-page-ready')));
+    let cancelled = false;
+    const ready = requestAnimationFrame(async () => {
+      await preparePortfolio();
+      if (!cancelled) document.dispatchEvent(new Event('portfolio-page-ready'));
+    });
     return () => {
+      cancelled = true;
       cancelAnimationFrame(ready);
       engine.current?.destroy();
       context.current?.close();
@@ -177,7 +184,8 @@ export default function App() {
     const closeOnResize = () => { if (!compact.matches) setOpen(false); };
     compact.addEventListener('change', closeOnResize);
     function keys(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || shortcuts.current?.open) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || shortcuts.current?.open ||
+          document.documentElement.classList.contains('loading')) return;
       if (event.key === 'Escape' && open) {
         setOpen(false);
         menu.current?.focus();
@@ -249,7 +257,7 @@ export default function App() {
         <section id="home" className="intro" tabIndex={-1}>
           <button className="listen" aria-label={invited ? 'Turn the sound on' : 'Scroll to projects'}
             onClick={() => invited ? toggleSound() : selectSection('projects')}>
-            <span>{invited ? 'Tap to turn the sound on' : 'Scroll ↓'}</span>
+            <span>{invited ? 'Tap to turn the sound on' : 'Scroll to projects'}</span>
           </button>
           <h1><span className="sr-only">Divyansh Verma, web developer</span><Signature animate /></h1>
         </section>
@@ -259,12 +267,18 @@ export default function App() {
       <footer id="contact" tabIndex={-1} inert={open}>
         <h2 className="sr-only">Contact Divyansh Verma</h2>
         <div className="credits">
-          <p>I’m Divyansh Verma, a web developer based in Mathura, India. I build tools for making things on the web, from drawing a single tile on a shared canvas to turning a portrait into a halftone print.</p>
+          <div className="bio">
+            <p>I’m Divyansh Verma, a web developer in India. I build tools for pixel art and photography.</p>
+            <figure>
+              <blockquote>“Whatever happens, happens.”</blockquote>
+              <figcaption>Spike Spiegel · Cowboy Bebop</figcaption>
+            </figure>
+          </div>
           <div className="connect">
             <h3 className="muted">Find me</h3>
             {[gitHub, linkedIn].map(profile => (
-              <a key={profile.label} href={profile.href} onClick={playButtonClick} target="_blank" rel="noreferrer">
-                <Scramble text={profile.label}/> ↗
+              <a className="orbit-link" key={profile.label} href={profile.href} onClick={playButtonClick} target="_blank" rel="noreferrer">
+                <OrbitMark /><Scramble text={profile.label} />
               </a>
             ))}
           </div>

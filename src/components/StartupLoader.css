@@ -8,6 +8,7 @@ html.loading { overflow: hidden; }
 }
 .loading #portfolio-startup { visibility: visible; opacity: 1; transition: none; pointer-events: auto; }
 #portfolio-startup div { width: min(34svh, 52vw); aspect-ratio: 1; position: relative;
+  animation: star-drift 18s linear 1.45s infinite;
   transition: transform .95s cubic-bezier(.55,0,.36,1); transform: rotate(49deg) scale(1.75);
 }
 .loading #portfolio-startup div { transform: none; transition: none; }
@@ -17,8 +18,9 @@ html.loading { overflow: hidden; }
   clip-path: polygon(50% 0,62% 33%,98% 35%,70% 57%,79% 91%,50% 71%,21% 91%,30% 57%,2% 35%,38% 33%);
   animation: kindle .34s cubic-bezier(.22,1,.36,1) backwards;
 }
+@keyframes star-drift { to { rotate: 1turn; } }
 @keyframes kindle { from { opacity: 0; transform: scale(.35) rotate(-35deg); } }
 @media (prefers-reduced-motion: reduce) {
-  #portfolio-startup i { animation: none; }
+  #portfolio-startup i, #portfolio-startup div { animation: none; }
   #portfolio-startup, #portfolio-startup div { transition: none; }
 }

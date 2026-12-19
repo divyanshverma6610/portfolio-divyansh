@@ -13,28 +13,30 @@
       function reveal() {
         if (!root.classList.contains('loading')) return;
         root.classList.remove('loading');
+        document.getElementById('root').inert = false;
+        document.dispatchEvent(new Event('portfolio-reveal'));
         document.dispatchEvent(new Event('promptchange'));
-        window.removeEventListener('wheel', reveal);
-        window.removeEventListener('pointerdown', reveal);
-        window.removeEventListener('keydown', reveal);
         setTimeout(() => document.getElementById('portfolio-startup')?.remove(), 900);
       }
       document.addEventListener('portfolio-page-ready', () => {
-        if (!root.classList.contains('loading')) return;
-        const duration = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.pathname !== '/' ? 0 : 1450;
-        window.addEventListener('wheel', reveal, { passive: true });
-        window.addEventListener('pointerdown', reveal);
-        window.addEventListener('keydown', reveal);
-        setTimeout(reveal, Math.max(0, duration - (performance.now() - start)));
+        const skipIntro = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.pathname !== '/';
+        const remaining = skipIntro ? 0 : Math.max(0, 1450 - (performance.now() - start));
+        setTimeout(() => requestAnimationFrame(reveal), remaining);
       }, { once: true });
-      // Never leave the loader over the prerendered site on a failed connection.
-      setTimeout(() => { if (root.classList.contains('loading')) reveal() }, 4000);
+      // If the entry script fails, keep the static HTML accessible. This only
+      // runs after the browser has finished loading the document and assets.
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          if (!root.classList.contains('enhanced')) reveal();
+        }, 1500);
+      }, { once: true });
     </script>
   </head>
   <body>
     <!--startup-loader-->
     <!--app-styles-->
     <div id="root"></div>
+    <script>document.getElementById('root').inert = true;</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

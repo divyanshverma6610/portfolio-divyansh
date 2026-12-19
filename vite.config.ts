@@ -20,7 +20,11 @@ function startupShell(): Plugin {
     name: "startup-shell",
     transformIndexHtml: {
       order: "post",
-      handler(html) {
+      handler(html, { bundle }) {
+        const fonts = Object.keys(bundle ?? {})
+          .filter(file => /\/(?:archivo-latin-wdth|fragment-mono-latin-400)-normal-[^/]+\.woff2$/.test(file))
+          .map(file => `<link rel="preload" as="font" href="/${file}" type="font/woff2" crossorigin>`)
+          .join("\n");
         const css = readFileSync(path.join(__dirname, "src/components/StartupLoader.css"), "utf8");
         const markup = renderToStaticMarkup(createElement(StartupLoader));
         const stylesheets: string[] = [];
@@ -29,7 +33,7 @@ function startupShell(): Plugin {
           return "";
         });
         return shell
-          .replace("<!--startup-style-->", () => `<style>${css}</style>`)
+          .replace("<!--startup-style-->", () => `${fonts}<style>${css}</style>`)
           .replace("<!--startup-loader-->", () => markup)
           .replace("<!--app-styles-->", () => stylesheets.join("\n"));
       },

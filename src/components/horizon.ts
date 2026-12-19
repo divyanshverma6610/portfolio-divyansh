@@ -36,12 +36,22 @@ function falloff(distance: number) {
 export function createHorizon(ctx: CanvasRenderingContext2D) {
   const clouds = cloudMap();
   let image = ctx.createImageData(1, 1);
-  function resize(aspect: number) {
-    const width = Math.round(244 * Math.sqrt(aspect));
+  let rowShade = new Float32Array(0);
+  let rowBase = new Float32Array(0);
+  function resize(aspect: number, resolution: number) {
+    const width = Math.round(resolution * Math.sqrt(aspect));
     const height = Math.round(width / aspect);
+    if (image.width === width && image.height === height) return;
     ctx.canvas.width = width;
     ctx.canvas.height = height;
     image = ctx.createImageData(width, height);
+    // The vertical falloff only depends on the row, not the animation.
+    rowShade = new Float32Array(height);
+    rowBase = new Float32Array(height);
+    for (let j = 0; j < height; j++) {
+      rowShade[j] = smooth(j / height / .29);
+      rowBase[j] = 33 - 5 * smooth((j / height - .55) * 2);
+    }
   }
 
   function paint(time: number, travel: number, blur: number, contact: number, light: number) {
@@ -65,6 +75,7 @@ export function createHorizon(ctx: CanvasRenderingContext2D) {
       const u = x * 172 + wind;
       const left = Math.floor(u), right = (left + 1) & 255, fx = u - left;
       const shift = fold * 215 + 64 + wind * .36;
+      const hazeScale = 8 + blur * 2;
       for (let j = 0; j < height; j++) {
         const y = j / height;
         const v = y * 274 - shift;
@@ -74,12 +85,12 @@ export function createHorizon(ctx: CanvasRenderingContext2D) {
         const south = clouds[b + (left & 255)] * (1 - fx) + clouds[b + right] * fx;
         const noise = north + (south - north) * fy;
         const distance = edge - y + .019 * noise;
-        const haze = smooth(.5 + distance * (8 + blur * 2));
+        const haze = smooth(.5 + distance * hazeScale);
         const bank = .53 + .47 * falloff((distance - .15) * 6);
-        const top = smooth(y / .29);
+        const top = rowShade[j];
         const glint = peak * falloff((y - seam) * 230);
         const sky = intensity * bank * (.9 + noise * .41) * (.54 + .46 * top);
-        const shadow = 33 - 5 * smooth((y - .55) * 2);
+        const shadow = rowBase[j];
         const value = shadow + haze * (sky + glint * 120) - 17 * (1 - top) * (blur + contact);
         const index = (j * width + i) * 4;
         data[index] = value;

@@ -37,7 +37,7 @@ export function StarCursor() {
       const control = target?.closest<HTMLElement>('button, a, [data-hint]');
       const intro = !!target?.closest('.intro');
       const text = control?.dataset.hint ?? (intro
-        ? (root.dataset.prompt === 'sound' ? 'Click to turn the sound on' : 'Scroll ↓') : '');
+        ? (root.dataset.prompt === 'sound' ? 'Click to turn the sound on' : 'Scroll to projects') : '');
       if (text !== caption) {
         window.clearInterval(timer);
         label.textContent = text;
