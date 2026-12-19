@@ -168,7 +168,8 @@ h1, h2, h3 { font: inherit; }
 .orbit, .sleeve, .art { position: absolute; inset: 0; }
 .sleeve {
   transform-origin: 0 0; will-change: transform;
-  --sleeve-radius: calc(5px + 45% * var(--exit));
+  --sleeve-radius: calc(5% + 45% * var(--exit));
+  border-radius: var(--sleeve-radius);
 }
 .sleeve:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .art, .sleeve .tilted-card__front {
@@ -182,6 +183,9 @@ h1, h2, h3 { font: inherit; }
 .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sleeve img { filter: grayscale(1) brightness(.61); transition: filter .78s var(--ease); }
 .sleeve.selected img { filter: none; }
+@media (any-hover: hover) {
+  .sleeve:hover img { filter: none; transition-duration: .4s; }
+}
 /* Flatten the resting image to avoid resampling a scaled 3D layer twice. */
 .sleeve .tilted-card:not([data-active]) .tilted-card__body {
   transform: none !important; transform-style: flat;
@@ -201,9 +205,6 @@ h1, h2, h3 { font: inherit; }
   content: attr(aria-label); position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
   text-align: center; padding: 12px; background: #181818; border: 1px solid var(--rule);
   border-radius: var(--sleeve-radius); font: 300 36px/1 var(--condensed); font-stretch: 65%;
-}
-@media (hover:hover) {
-  .sleeve:not(.selected):hover img { filter: grayscale(.5) brightness(.86); }
 }
 .projects:not(.entered) .project-stage { visibility: hidden; }
 .project-info {
