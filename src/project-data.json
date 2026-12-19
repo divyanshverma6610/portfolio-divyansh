@@ -13,6 +13,17 @@
       "action": "Explore the gallery"
     },
     {
+      "title": "Diwar Kagaz",
+      "imageAlt": "Diwar Kagaz gallery of live and static wallpapers",
+      "category": "Wallpapers",
+      "cover": "/showcase/diwar-kagaz.webp",
+      "src": "/projects/diwar-kagaz.webp",
+      "aspect": 1.0671936758893281,
+      "description": "Preview and download live and static wallpapers for your phone or desktop.",
+      "link": "https://walls.divyanshverma.in/",
+      "action": "Browse wallpapers"
+    },
+    {
       "title": "OpenTodoBoard",
       "imageAlt": "Shared task board with a July calendar and daily tasks",
       "category": "Shared calendar",
@@ -35,17 +46,6 @@
       "description": "A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.",
       "link": "https://profile-editor-101.vercel.app/",
       "action": "Open the profile editor"
-    },
-    {
-      "title": "Diwar Kagaz",
-      "imageAlt": "Diwar Kagaz gallery of live and static wallpapers",
-      "category": "Wallpapers",
-      "cover": "/showcase/diwar-kagaz.webp",
-      "src": "/projects/diwar-kagaz.webp",
-      "aspect": 1.0671936758893281,
-      "description": "Preview and download live and static wallpapers for your phone or desktop.",
-      "link": "https://walls.divyanshverma.in/",
-      "action": "Browse wallpapers"
     }
   ]
 }
