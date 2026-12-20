@@ -24,6 +24,17 @@
       "action": "Browse wallpapers"
     },
     {
+      "title": "Shayri",
+      "imageAlt": "Shayri’s moonlit poem editor with a Hinglish prompt about rain and home",
+      "category": "Poetry",
+      "cover": "/showcase/shayri.webp",
+      "src": "/showcase/shayri.webp",
+      "aspect": 1,
+      "description": "Turn a thought into a short poem in Hindi, English, or Hinglish. Choose the number of lines and save your favorites.",
+      "link": "https://shayri.divyanshverma.in/",
+      "action": "Create a poem"
+    },
+    {
       "title": "OpenTodoBoard",
       "imageAlt": "Shared task board with a July calendar and daily tasks",
       "category": "Shared calendar",
@@ -46,17 +57,6 @@
       "description": "A profile photo editor that turns portraits into halftone prints, ASCII art, and spiral drawings. Adjust the effect and download your portrait.",
       "link": "https://profile-editor-101.vercel.app/",
       "action": "Open the profile editor"
-    },
-    {
-      "title": "Shayri",
-      "imageAlt": "Shayri’s moonlit poem editor with a Hinglish prompt about rain and home",
-      "category": "Poetry",
-      "cover": "/showcase/shayri.webp",
-      "src": "/showcase/shayri.webp",
-      "aspect": 1,
-      "description": "Turn a thought into a short poem in Hindi, English, or Hinglish. Choose the number of lines and save your favorites.",
-      "link": "https://shayri.divyanshverma.in/",
-      "action": "Create a poem"
     }
   ]
 }
