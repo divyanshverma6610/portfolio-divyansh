@@ -1,4 +1,6 @@
 import type { Project } from '../projects';
+import { validProjects } from '../projectValidation.ts';
+export { projectURL } from '../projectValidation.ts';
 
 const ownerId = 260626388;
 const repo = '/repos/divyanshverma6610/portfolio-divyansh';
@@ -10,20 +12,30 @@ export type Upload = { path: string; preview: string };
 type Revision = { sha: string; tree: string };
 type TreeEntry = { path: string; mode: '100644'; type: 'blob' } & ({ sha: string | null } | { content: string });
 
-export function projectURL(input: string) {
-  try {
-    const url = new URL(input.trim());
-    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
-  } catch { /* Invalid or incomplete input */ }
-  return '';
+const uploadPath = /^\/showcase\/upload-[a-f0-9-]+\.webp$/;
+
+function webpContent(upload: Upload, projects: Project[]) {
+  const prefix = 'data:image/webp;base64,';
+  if (!uploadPath.test(upload.path) || !projects.some(p => p.cover === upload.path) ||
+      !upload.preview.startsWith(prefix)) throw new Error('Invalid project cover upload.');
+  const content = upload.preview.slice(prefix.length);
+  const header = atob(content.slice(0, 16));
+  if (!header.startsWith('RIFF') || header.slice(8) !== 'WEBP') throw new Error('Expected a WebP cover.');
+  return content;
 }
 
 // This is a direct GitHub client. Only GitHub authorizes writes, with the
 // signed-in owner's repository-scoped token. There is no shared write key.
-export async function connect(token: string) {
+export async function connect(token: string, controller = new AbortController()) {
   if (!token.startsWith('github_pat_')) throw new Error('Use a fine-grained GitHub token for portfolio-divyansh.');
 
+  function disconnect() {
+    token = '';
+    controller.abort();
+  }
+
   async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    if (controller.signal.aborted) throw new Error('Signed out. Sign in again.');
     let response: Response;
     try {
       response = await fetch('https://api.github.com' + path, {
@@ -34,7 +46,7 @@ export async function connect(token: string) {
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       });
     } catch {
       throw new Error('Could not reach GitHub. Check your connection and try again.');
@@ -60,16 +72,17 @@ export async function connect(token: string) {
   const data = await request<{ content: string }>(repo + '/contents/' + file + '?ref=' + head.sha);
   const bytes = Uint8Array.from(atob(data.content), char => char.charCodeAt(0));
   const { projects }: { projects: Project[] } = JSON.parse(new TextDecoder().decode(bytes));
-  if (!Array.isArray(projects) || projects.some(p => !projectURL(p.link) || !/^\/showcase\/[\w-]+\.webp$/.test(p.cover))) {
+  if (!validProjects(projects)) {
     throw new Error('Unexpected project data. Check the project file on GitHub.');
   }
 
   // A single fast-forward publishes the JSON and cover together. A concurrent
   // change cannot be overwritten, even if it lands while the upload runs.
   async function publish(next: Project[], message: string, upload?: Upload, remove?: string) {
-    if (next.some(p => !p.title || !p.description || !projectURL(p.link) || !p.cover)) {
+    if (!validProjects(next)) {
       throw new Error('Include the name, description, HTTPS link and cover for each project.');
     }
+    const content = upload && webpContent(upload, next);
     if ((await revision()).sha !== head.sha) throw new Error(conflict);
     const updated = new Date().toISOString().slice(0, 10);
     const tree: TreeEntry[] = [{
@@ -78,13 +91,13 @@ export async function connect(token: string) {
     }];
     if (upload) {
       const blob = await request<{ sha: string }>(repo + '/git/blobs', 'POST', {
-        content: upload.preview.split(',')[1], encoding: 'base64',
+        content, encoding: 'base64',
       });
       tree.push({ path: 'public' + upload.path, mode: '100644', type: 'blob', sha: blob.sha });
     }
     // Only clean up covers generated here. Original assets may be used elsewhere.
-    if (remove && /^\/showcase\/upload-[a-f0-9-]+\.webp$/.test(remove) &&
-        !next.some(p => p.cover === remove || p.src === remove)) {
+    if (remove && uploadPath.test(remove) &&
+        !next.some(p => [p.cover, p.src, p.fallback, p.original].includes(remove))) {
       tree.push({ path: 'public' + remove, mode: '100644', type: 'blob', sha: null });
     }
     const created = await request<{ sha: string }>(repo + '/git/trees', 'POST', { base_tree: head.tree, tree });
@@ -95,7 +108,7 @@ export async function connect(token: string) {
     head = { sha: commit.sha, tree: created.sha };
   }
 
-  return { projects, publish, revision: head.sha };
+  return { projects, publish, disconnect, revision: head.sha };
 }
 
 export type Session = Awaited<ReturnType<typeof connect>>;

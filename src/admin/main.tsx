@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowUp, LogOut, Pencil, Plus } from 'lucide-react';
 import '@fontsource/fragment-mono/latin-400.css';
@@ -117,19 +117,56 @@ function Workspace({ session, signOut }: { session: Session; signOut: () => void
   );
 }
 
+const idleLimit = 15 * 60_000;
+
 function Admin() {
   const [session, setSession] = useState<Session | null>(null);
+  const [expiring, setExpiring] = useState(false);
+  const signOut = useCallback(() => {
+    session?.disconnect();
+    setSession(null);
+    setExpiring(false);
+  }, [session]);
+
   useEffect(() => {
-    const clear = () => setSession(null);
-    window.addEventListener('pagehide', clear);
-    return () => window.removeEventListener('pagehide', clear);
-  }, []);
+    if (!session) return;
+    let deadline = Date.now() + idleLimit;
+    let timer: number;
+
+    // A suspended tab can miss timers. Check the deadline before accepting input again.
+    function check(event?: Event) {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      if (now >= deadline) {
+        signOut();
+        return;
+      }
+      if (event?.isTrusted && event.type !== 'visibilitychange' && event.type !== 'focus') {
+        deadline = now + idleLimit;
+      }
+      const remaining = deadline - now;
+      setExpiring(remaining <= 60_000);
+      timer = window.setTimeout(check, remaining > 60_000 ? remaining - 60_000 : remaining);
+    }
+
+    const events = ['pointerdown', 'keydown', 'input', 'wheel', 'focus', 'visibilitychange'];
+    window.addEventListener('pagehide', signOut);
+    for (const event of events) window.addEventListener(event, check, { capture: true, passive: true });
+    check();
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pagehide', signOut);
+      for (const event of events) window.removeEventListener(event, check, true);
+    };
+  }, [session, signOut]);
+
   return <>
     <header className="between">
       <a href="/" target="_blank" rel="noreferrer" aria-label="Divyansh Verma"><Signature /></a>
       <a href="/projects" target="_blank" rel="noreferrer"><OrbitMark /> View portfolio</a>
     </header>
-    {session ? <Workspace session={session} signOut={() => setSession(null)} /> : <SignIn onConnect={setSession} />}
+    {expiring && <p className="expiry" role="alert">Signing out in under a minute. Press a key or tap to stay signed in.</p>}
+    {session ? <Workspace session={session} signOut={signOut} /> : <SignIn onConnect={setSession} />}
   </>;
 }
 

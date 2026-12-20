@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, KeyRound } from 'lucide-react';
 import { connect, type Session } from './github';
 import { Planet } from './Planet';
@@ -9,17 +9,36 @@ export function SignIn({ onConnect }: { onConnect: (session: Session) => void })
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
 
+  const field = useRef<HTMLInputElement>(null);
+  const login = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    function clear() {
+      if (field.current) field.current.value = '';
+      login.current?.abort();
+    }
+    window.addEventListener('pagehide', clear);
+    return () => window.removeEventListener('pagehide', clear);
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = event.currentTarget.querySelector('input')!;
+    if (login.current) return;
+    const controller = new AbortController();
+    login.current = controller;
+    const input = field.current!;
     const token = input.value.trim();
     input.value = '';
     setPending(true);
     setError('');
     try {
-      onConnect(await connect(token));
+      const session = await connect(token, controller);
+      if (controller.signal.aborted) session.disconnect();
+      else onConnect(session);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
+    } finally {
+      login.current = null;
       setPending(false);
     }
   }
@@ -29,11 +48,11 @@ export function SignIn({ onConnect }: { onConnect: (session: Session) => void })
       <Planet />
       <form className="login" onSubmit={submit} autoComplete="off">
         <h1>Portfolio admin</h1>
-        <p>Sign in to manage your project wheel.</p>
+        <p>You’ll be signed out after 15 minutes of inactivity.</p>
         <label htmlFor="token">Fine-grained GitHub token</label>
         <div className="token-field">
           <KeyRound size={17} aria-hidden="true" />
-          <input required id="token" type="password" autoComplete="off" placeholder="github_pat_…" disabled={pending}
+          <input ref={field} required id="token" type="password" autoComplete="off" placeholder="github_pat_…" disabled={pending}
             aria-describedby="token-help" spellCheck={false} />
         </div>
         {error && <p className="error" role="alert">{error}</p>}
@@ -45,7 +64,7 @@ export function SignIn({ onConnect }: { onConnect: (session: Session) => void })
             <li>Choose <b>Only select repositories</b> and select <b>portfolio-divyansh</b>.</li>
             <li>Set <b>Contents</b> to <b>Read and write</b>. Generate the token and paste it above.</li>
           </ol>
-          <p id="token-help">Your token is sent directly to GitHub. It stays in memory until you sign out or reload.</p>
+          <p id="token-help">Your token is sent directly to GitHub. It stays in memory only for this session.</p>
         </details>
       </form>
     </main>

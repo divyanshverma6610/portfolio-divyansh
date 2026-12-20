@@ -58,6 +58,18 @@ summary { display: flex; align-items: center; gap: 6px; list-style: none; width:
 summary::-webkit-details-marker { display: none; }
 summary:hover, details[open] summary { color: var(--ink); }
 details[open] summary svg { transform: rotate(180deg); }
+.expiry {
+  position: fixed;
+  z-index: 10;
+  inset: auto 16px 16px;
+  margin-inline: auto;
+  width: fit-content;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: #101011;
+  border-radius: 10px;
+  font-size: 14px;
+}
 .error { margin-top: 14px; color: #ffb7ae; }
 .notice a, details a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
 .notice a { white-space: nowrap; }
